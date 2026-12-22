@@ -1,0 +1,26 @@
+# Dependencies & build output
+node_modules/
+build/
+dist/
+dist-app/
+coverage/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Runtime state & logs
+.llamad/sessions/
+.llamad/artifacts/
+.llamad/network/
+.llamad/release-git-cache/
+releases/synced/
+*.log
+
+# Environment secrets
+.env*
+!.env.example
+
+# OS artifacts
+.DS_Store
+Thumbs.db

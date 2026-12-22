@@ -1,0 +1,8 @@
+{
+  "name": "RatKing",
+  "description": "Config-driven pi-swarm+llama.cpp wrapper with on-demand model swapping, idle VRAM unloading, and more.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

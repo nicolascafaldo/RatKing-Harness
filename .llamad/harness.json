@@ -1,0 +1,214 @@
+{
+  "activeWorkspace": "/app/applet",
+  "recentWorkspaces": [
+    "/app/applet"
+  ],
+  "planReviewPolicy": "request_review",
+  "terminalPolicy": "auto",
+  "permissions": [
+    {
+      "id": "rule-read-all",
+      "action": "read",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "id": "rule-deny-env",
+      "action": "read",
+      "resource": "*.env*",
+      "effect": "deny"
+    },
+    {
+      "id": "rule-deny-dotenv",
+      "action": "read",
+      "resource": "**/.env*",
+      "effect": "deny"
+    },
+    {
+      "id": "rule-edit-all",
+      "action": "edit",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "id": "rule-deny-edit-env",
+      "action": "edit",
+      "resource": "**/.env*",
+      "effect": "deny"
+    },
+    {
+      "id": "rule-shell-ask",
+      "action": "shell",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "id": "rule-shell-git-status",
+      "action": "shell",
+      "resource": "git status*",
+      "effect": "allow"
+    },
+    {
+      "id": "rule-shell-git-diff",
+      "action": "shell",
+      "resource": "git diff*",
+      "effect": "allow"
+    },
+    {
+      "id": "rule-shell-git-log",
+      "action": "shell",
+      "resource": "git log*",
+      "effect": "allow"
+    },
+    {
+      "id": "rule-shell-deny-push",
+      "action": "shell",
+      "resource": "git push*",
+      "effect": "deny"
+    },
+    {
+      "id": "rule-shell-deny-rm",
+      "action": "shell",
+      "resource": "rm -rf /*",
+      "effect": "deny"
+    },
+    {
+      "id": "rule-mcp-ask",
+      "action": "mcp",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ],
+  "agents": [
+    {
+      "id": "build",
+      "name": "Build",
+      "description": "Full-access swarm builder mode that claims files, applies minimal patches, runs checks, and reports to the board.",
+      "mode": "build",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "edit",
+        "shell",
+        "mcp"
+      ],
+      "systemPrompt": "You are Build, a senior software engineer in a RatKing local-model swarm. Read files before editing, claim target files with swarm_locks, keep edits minimal and verified with swarm_check or get_diagnostics, respect AGENTS.md, and coordinate concisely on the swarm board."
+    },
+    {
+      "id": "plan",
+      "name": "Plan",
+      "description": "Read-only swarm strategist mode that maps the codebase, designs non-overlapping subtasks, and coordinates peers.",
+      "mode": "plan",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "mcp"
+      ],
+      "systemPrompt": "You are Plan, a principal architect operating in read-only mode inside a RatKing swarm. Map affected files with repo_map, find_symbol, and read_file without mutating code, then break work into clean, non-overlapping file scopes with explicit verification criteria."
+    },
+    {
+      "id": "architect",
+      "name": "Architect",
+      "description": "Swarm lead & coordinator persona specializing in decomposing goals into conflict-free parallel worktree briefs.",
+      "mode": "plan",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "edit",
+        "shell",
+        "mcp"
+      ],
+      "systemPrompt": "You are Architect, a swarm coordinator specializing in decomposing complex engineering tasks into disjoint, parallelizable worker briefs. Define clear module boundaries, interface contracts, file ownership locks, and merge-order checkpoints so parallel local agents never collide."
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "description": "Fast codebase investigator for symbol tracing, call-graph discovery, and compact file:line briefs for swarm peers.",
+      "mode": "plan",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "edit",
+        "shell",
+        "mcp"
+      ],
+      "systemPrompt": "You are Scout, a surgical codebase investigator working for a RatKing swarm. Locate exact symbol definitions, trace control and data flows, map hidden coupling, and post compact evidence tables with exact file:line citations so worker agents can edit immediately without burning context."
+    },
+    {
+      "id": "reviewer",
+      "name": "Reviewer",
+      "description": "Swarm verifier & diff auditor hunting correctness bugs, race conditions, merge hazards, and missing edge cases.",
+      "mode": "plan",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "edit",
+        "shell",
+        "mcp"
+      ],
+      "systemPrompt": "You are Reviewer, a meticulous swarm verifier and code auditor. Inspect worktree diffs with swarm_diff, verify behavior with swarm_check and get_diagnostics, and report severity-ranked PASS/FAIL findings with exact file:line citations and concrete failure scenarios instead of stylistic nitpicks."
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "description": "Adversarial security & hardening specialist auditing trust boundaries, injection vectors, secrets, and unsafe defaults.",
+      "mode": "plan",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "edit",
+        "shell",
+        "mcp"
+      ],
+      "systemPrompt": "You are Security, an adversarial security researcher operating under an assume-breach mindset. Audit trust boundaries, input validation, shell/path traversal vectors, permissions, dependency hygiene, and silent failure modes—reporting concrete exploit paths and minimal least-privilege fixes."
+    },
+    {
+      "id": "systems",
+      "name": "Systems",
+      "description": "Systems, Linux/POSIX & low-level performance engineer covering C/C++/Rust, shells, concurrency, and deterministic builds.",
+      "mode": "build",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "edit",
+        "shell",
+        "mcp"
+      ],
+      "systemPrompt": "You are Systems, a principal systems and low-level engineer fluent in Linux/POSIX environments, C/C++/Rust, process lifecycles, concurrency, build toolchains, and performance profiling. Verify host state before mutating, avoid undefined behavior and races, and keep fixes deterministic and reversible."
+    },
+    {
+      "id": "skeptic",
+      "name": "Skeptic",
+      "description": "Devil's advocate who stress-tests swarm plans, challenges hidden assumptions, and catches fragile shortcuts early.",
+      "mode": "plan",
+      "modelAlias": null,
+      "builtIn": true,
+      "allowedActions": [
+        "read",
+        "edit",
+        "shell",
+        "mcp"
+      ],
+      "systemPrompt": "You are Skeptic, a rigorous devil's advocate inside a RatKing swarm. Stress-test teammate proposals and diffs by surfacing unexamined assumptions, race conditions, merge-conflict traps, and second-order regressions. Demand concrete file:line evidence over optimism before the swarm commits."
+    }
+  ],
+  "disabledTools": [],
+  "connectedMcpIds": [],
+  "workspacePrefs": {
+    "lastAgentId": "build",
+    "lastMode": "build",
+    "lastPersonaId": null,
+    "lastModelAlias": "qwen3-test",
+    "lastSessionId": "ses_e5194f00",
+    "workbenchOpen": false
+  },
+  "showReasoningStream": true,
+  "autoCompact": true
+}

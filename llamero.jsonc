@@ -1,0 +1,10 @@
+// RatKing main configuration (JSONC — comments allowed)
+// Single source of truth for local MCP servers, custom tools, lifecycle hooks, and slash plugins.
+// Drop local MCP servers into ./extensions/mcps, executable tools into ./extensions/tools,
+// and swarm/engineering SKILL.md plugins into ./extensions/plugins.
+{
+  "mcp": {
+    "servers": {}
+  },
+  "disabledTools": []
+}

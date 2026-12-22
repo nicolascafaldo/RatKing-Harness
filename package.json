@@ -1,0 +1,46 @@
+{
+  "name": "ratking",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local GGUF multi-agent swarm engine built on llama.cpp with on-demand model swapping, idle VRAM unloading, and git worktree orchestration",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "node server.ts",
+    "desktop": "node desktop/launch.mjs",
+    "build": "vite build",
+    "build:app": "LLAMERO_OUT_DIR=dist-app vite build",
+    "package:release": "node scripts/build-release.mjs",
+    "preview": "vite preview",
+    "clean": "rm -rf dist dist-app server.js",
+    "lint": "tsc --noEmit",
+    "test:unit": "node --import tsx --test tests/js/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}

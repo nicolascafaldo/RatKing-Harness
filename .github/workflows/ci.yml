@@ -1,0 +1,52 @@
+name: Llamero CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript lint (tsc --noEmit)
+        run: npm run lint
+
+      - name: Unit tests (MCP, swarm, store)
+        run: npm run test:unit
+
+      - name: Check desktop & release script syntax
+        run: |
+          node --check desktop/main.mjs
+          node --check desktop/launch.mjs
+          node --check desktop/preload.mjs
+          node --check scripts/build-release.mjs
+          bash -n scripts/setup-fedora45.sh
+          bash -n desktop/install-fedora-desktop.sh
+
+      - name: Enforce app vs. website isolation
+        run: |
+          if grep -rn "website/" src/; then
+            echo "ERROR: src/ must never import from website/"
+            exit 1
+          fi
+
+      - name: Validate llamero.jsonc manifest
+        run: npx tsx -e "import { readLlameroJsonc } from './server/extensionsStore.ts'; readLlameroJsonc(); console.log('llamero.jsonc OK');"
+
+      - name: Build hosted website bundle
+        run: npm run build
+
+      - name: Build standalone app-only bundle
+        run: npm run build:app

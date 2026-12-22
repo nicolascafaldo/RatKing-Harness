@@ -1,0 +1,8 @@
+{
+  "id": "swarm-memory",
+  "name": "swarm-memory",
+  "type": "stdio",
+  "enabled": true,
+  "command": "node",
+  "args": ["./server.mjs"]
+}

@@ -1,0 +1,11 @@
+{
+  // Merge into opencode.jsonc. Shape 1: enable all built-in LSP servers.
+  "$schema": "https://opencode.ai/config.json",
+  "lsp": true
+
+  // Shape 2: built-ins with overrides, e.g.
+  // "lsp": {
+  //   "rust": { "command": ["rust-analyzer"], "env": { "RUST_LOG": "debug" } },
+  //   "typescript": { "disabled": true }
+  // }
+}

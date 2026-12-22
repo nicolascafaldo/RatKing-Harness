@@ -1,0 +1,14 @@
+# Llamad — Config-driven llama.cpp model registry
+# Maps model aliases to exact llama-server flags, wrappers, and idle keep_alive timeouts.
+version: 1
+listenHost: 127.0.0.1
+upstreamPort: 8081
+llamaServerBin: llama-server
+modelsDir: ./models
+defaultKeepAliveSec: 300
+healthCheckTimeoutMs: 120000
+healthPollIntervalMs: 250
+gracefulStopTimeoutMs: 5000
+executionMode: auto
+ggufSecurityScan: false
+models: {}

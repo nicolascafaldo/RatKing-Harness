@@ -1,0 +1,508 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import "@fontsource/oswald/500.css";
+@import "@fontsource/oswald/600.css";
+@import "@fontsource/oswald/700.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/courier-prime/700.css";
+
+@theme {
+  --font-display: "Oswald", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Courier Prime", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-muted: var(--bg-muted);
+  --color-code-bg: var(--bg-code);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-subtle);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-blue: var(--accent-secondary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-secondary-soft: color-mix(in srgb, var(--accent-secondary) 16%, transparent);
+  --color-status-ok: var(--status-ok);
+  --color-status-warn: var(--status-warn);
+  --color-status-err: var(--status-err);
+}
+
+/* 1. Anarchy Zine (Default — Inverted Photocopier Negative + Sharpie Crimson + Wheatpaste Yellow) */
+:root,
+[data-theme="anarchy-zine"] {
+  color-scheme: dark;
+  --bg-canvas: #0A0A0B;
+  --bg-surface: #141416;
+  --bg-elevated: #1E1E22;
+  --bg-muted: #28282E;
+  --bg-code: #060607;
+  --border-subtle: #303038;
+  --border-strong: #6A655C;
+  --text-primary: #F4EFE6;
+  --text-secondary: #D4CEC2;
+  --text-muted: #9A9386;
+  --accent-primary: #FF1744;
+  --accent-hover: #E00E36;
+  --accent-subtle: rgba(255, 23, 68, 0.16);
+  --accent-ink: #FFFFFF;
+  --accent-secondary: #F5E614;
+  --slash-1: #FF1744;
+  --slash-2: #F4EFE6;
+  --slash-3: #F5E614;
+  --status-ok: #4ADE80;
+  --status-warn: #F5E614;
+  --status-err: #FF3B5C;
+  --punk-shadow: #000000;
+  --zine-tape: rgba(245, 230, 20, 0.34);
+  --zine-tape-border: rgba(245, 230, 20, 0.65);
+  --zine-dot: rgba(244, 239, 230, 0.085);
+  --zine-grain-opacity: 0.075;
+  --collage-paper: #191815;
+  --collage-paper-alt: #22201C;
+  --collage-photo-bg: #100F0D;
+  --collage-ink: #EAE2D3;
+  --collage-ink-soft: #C8BFB0;
+  --collage-ink-muted: #9A9283;
+  --collage-rule: rgba(234, 226, 211, 0.34);
+  --collage-stage-opacity: 0.56;
+  --collage-veil-edge: rgba(10, 10, 11, 0.3);
+  --collage-veil-center: rgba(10, 10, 11, 0.62);
+  --collage-ink-filter: grayscale(100%) invert(0.92) contrast(1.25);
+  --collage-photo-filter: grayscale(100%) contrast(1.22) brightness(0.88);
+  --collage-ink-blend: screen;
+}
+
+/* 2. Xerox Flyer (Light — Aged Kinko's Newsprint + Pure Black Photocopy Toner + Riot Red) */
+[data-theme="xerox-flyer"] {
+  color-scheme: light;
+  --bg-canvas: #ECE5D5;
+  --bg-surface: #F7F2E7;
+  --bg-elevated: #E2D9C5;
+  --bg-muted: #D4C9B2;
+  --bg-code: #121212;
+  --border-subtle: #BEB39C;
+  --border-strong: #141414;
+  --text-primary: #0D0D0D;
+  --text-secondary: #2B2822;
+  --text-muted: #575146;
+  --accent-primary: #D6002A;
+  --accent-hover: #B30022;
+  --accent-subtle: rgba(214, 0, 42, 0.12);
+  --accent-ink: #FFFFFF;
+  --accent-secondary: #E85D04;
+  --slash-1: #D6002A;
+  --slash-2: #0D0D0D;
+  --slash-3: #E85D04;
+  --status-ok: #15803D;
+  --status-warn: #B45309;
+  --status-err: #D6002A;
+  --punk-shadow: #141414;
+  --zine-tape: rgba(255, 235, 120, 0.58);
+  --zine-tape-border: rgba(20, 20, 20, 0.25);
+  --zine-dot: rgba(13, 13, 13, 0.1);
+  --zine-grain-opacity: 0.095;
+  --collage-paper: #EFE7D4;
+  --collage-paper-alt: #E4DAC3;
+  --collage-photo-bg: #DDD2B8;
+  --collage-ink: #12110F;
+  --collage-ink-soft: #2E2B24;
+  --collage-ink-muted: #585245;
+  --collage-rule: rgba(18, 17, 15, 0.42);
+  --collage-stage-opacity: 0.48;
+  --collage-veil-edge: rgba(236, 229, 213, 0.24);
+  --collage-veil-center: rgba(236, 229, 213, 0.56);
+  --collage-ink-filter: grayscale(100%) contrast(1.3);
+  --collage-photo-filter: grayscale(100%) contrast(1.18) brightness(0.96);
+  --collage-ink-blend: multiply;
+}
+
+/* 3. Toxic Pit (Dark — Basement Club Wall + Fluorescent Slime Highlighter + Riot Magenta) */
+[data-theme="toxic-pit"] {
+  color-scheme: dark;
+  --bg-canvas: #080B09;
+  --bg-surface: #111713;
+  --bg-elevated: #1A231D;
+  --bg-muted: #222F27;
+  --bg-code: #040705;
+  --border-subtle: #273A2D;
+  --border-strong: #53785E;
+  --text-primary: #F0F4EC;
+  --text-secondary: #C6D6C9;
+  --text-muted: #849D8B;
+  --accent-primary: #B4FF00;
+  --accent-hover: #9BE000;
+  --accent-subtle: rgba(180, 255, 0, 0.15);
+  --accent-ink: #080B09;
+  --accent-secondary: #FF1E8E;
+  --slash-1: #B4FF00;
+  --slash-2: #F0F4EC;
+  --slash-3: #FF1E8E;
+  --status-ok: #B4FF00;
+  --status-warn: #FACC15;
+  --status-err: #FF1E8E;
+  --punk-shadow: #000000;
+  --zine-tape: rgba(255, 30, 142, 0.36);
+  --zine-tape-border: rgba(255, 30, 142, 0.65);
+  --zine-dot: rgba(180, 255, 0, 0.08);
+  --zine-grain-opacity: 0.075;
+  --collage-paper: #121A14;
+  --collage-paper-alt: #18231B;
+  --collage-photo-bg: #0A100C;
+  --collage-ink: #DCE8D8;
+  --collage-ink-soft: #B2C7B0;
+  --collage-ink-muted: #7F9B82;
+  --collage-rule: rgba(180, 255, 0, 0.28);
+  --collage-stage-opacity: 0.52;
+  --collage-veil-edge: rgba(8, 11, 9, 0.34);
+  --collage-veil-center: rgba(8, 11, 9, 0.64);
+  --collage-ink-filter: grayscale(100%) invert(0.92) contrast(1.22);
+  --collage-photo-filter: grayscale(100%) contrast(1.2) brightness(0.84);
+  --collage-ink-blend: screen;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 0;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent-primary);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  .dark input,
+  .dark select,
+  .dark textarea {
+    color-scheme: dark;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================================================= */
+/* PUNK ZINE CUT-AND-PASTE DESIGN SYSTEM                                     */
+/* ========================================================================= */
+
+/* Photocopied halftone screen overlay layered transparently over the newspaper collage */
+.kinetic-canvas-bg {
+  position: relative;
+  background-color: transparent;
+  background-image:
+    radial-gradient(var(--zine-dot) 1.25px, transparent 1.25px),
+    radial-gradient(color-mix(in srgb, var(--zine-dot) 65%, transparent) 1px, transparent 1px),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 3px,
+      color-mix(in srgb, var(--border-subtle) 10%, transparent) 3px,
+      color-mix(in srgb, var(--border-subtle) 10%, transparent) 4px
+    );
+  background-size: 14px 14px, 28px 28px, 100% 4px;
+  background-position: 0 0, 7px 7px, 0 0;
+  background-attachment: fixed;
+}
+
+/* Multilingual rat-tabloid newspaper collage backdrop */
+.collage-stage {
+  opacity: var(--collage-stage-opacity);
+  color: var(--collage-ink);
+}
+
+.collage-clip {
+  background-color: var(--collage-paper);
+  border: 1.5px solid var(--collage-rule);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.38);
+}
+
+.collage-clip-alt {
+  background-color: var(--collage-paper-alt);
+}
+
+.collage-tape {
+  position: absolute;
+  height: 14px;
+  width: 58px;
+  background-color: var(--zine-tape);
+  border-left: 1.5px dotted var(--zine-tape-border);
+  border-right: 1.5px dotted var(--zine-tape-border);
+  opacity: 0.72;
+}
+
+.collage-photo-img {
+  filter: var(--collage-photo-filter);
+}
+
+.collage-ink-img {
+  filter: var(--collage-ink-filter);
+  mix-blend-mode: var(--collage-ink-blend);
+}
+
+.collage-veil {
+  background: radial-gradient(
+    ellipse 76% 74% at 50% 48%,
+    var(--collage-veil-center) 0%,
+    var(--collage-veil-edge) 100%
+  );
+}
+
+/* Xerox speckle paper grain overlay for authentic zine spreads */
+.zine-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: var(--zine-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Cut-and-paste zine button: thick ink border + hard photocopy drop shadow */
+.kinetic-btn {
+  border: 2px solid var(--border-strong);
+  border-radius: 0px !important;
+  box-shadow: 3px 3px 0 var(--punk-shadow);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  transition: background-color 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 110ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kinetic-btn:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 var(--accent-secondary);
+  transform: translate(-1px, -1px);
+}
+
+.kinetic-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 transparent;
+}
+
+/* Cut-and-paste zine clipping card: stark border + photocopy block shadow + corner clip */
+.kinetic-card {
+  position: relative;
+  border-radius: 0px !important;
+  border-width: 1.5px;
+  box-shadow: 4px 4px 0 var(--punk-shadow);
+  transition: border-color 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kinetic-card:hover:not(:has(.kinetic-card:hover)) {
+  border-color: var(--accent-primary);
+  box-shadow: 5px 5px 0 var(--accent-primary);
+}
+
+.kinetic-card[class*="hover:border-status-err"]:hover:not(:has(.kinetic-card:hover)) {
+  border-color: var(--status-err);
+  box-shadow: 5px 5px 0 var(--status-err);
+}
+
+/* Dog-eared scissor-cut corner fold */
+.kinetic-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(
+    225deg,
+    var(--border-strong) 0%,
+    var(--border-strong) 48%,
+    transparent 50%
+  );
+  opacity: 0.72;
+  transition: opacity 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kinetic-card:hover:not(:has(.kinetic-card:hover))::after {
+  background: linear-gradient(
+    225deg,
+    var(--accent-primary) 0%,
+    var(--accent-primary) 48%,
+    transparent 50%
+  );
+  opacity: 1;
+}
+
+.kinetic-card[class*="hover:border-status-err"]:hover:not(:has(.kinetic-card:hover))::after {
+  background: linear-gradient(
+    225deg,
+    var(--status-err) 0%,
+    var(--status-err) 48%,
+    transparent 50%
+  );
+  opacity: 1;
+}
+
+/* Hand-cut paste-up clipping tilt utilities (snap flat on hover/focus) */
+.zine-tilt-neg {
+  transform: rotate(-0.85deg);
+}
+
+.zine-tilt-pos {
+  transform: rotate(0.75deg);
+}
+
+.zine-tilt-neg:hover,
+.zine-tilt-pos:hover,
+.zine-tilt-neg:focus-visible,
+.zine-tilt-pos:focus-visible {
+  transform: rotate(0deg) translate(-2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zine-tilt-neg,
+  .zine-tilt-pos,
+  .zine-tilt-neg:hover,
+  .zine-tilt-pos:hover {
+    transform: none;
+  }
+}
+
+/* Translucent Scotch / Masking Tape Strip holding pasted cutouts */
+.zine-tape {
+  position: absolute;
+  height: 18px;
+  width: 68px;
+  background-color: var(--zine-tape);
+  border-left: 2px dotted var(--zine-tape-border);
+  border-right: 2px dotted var(--zine-tape-border);
+  pointer-events: none;
+  backdrop-filter: blur(0.5px);
+}
+
+/* Dashed scissor-cut border box ("CUT ALONG LINE") */
+.zine-cut-box {
+  border: 2px dashed var(--border-strong);
+  border-radius: 0px;
+}
+
+/* Rubber Stamp (double-framed ink stamp rotated slightly) */
+.zine-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 2px solid var(--accent-primary);
+  outline: 1px solid var(--accent-primary);
+  outline-offset: 2px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transform: rotate(-2.5deg);
+  color: var(--accent-primary);
+}
+
+/* Inverted Letraset Headline Strip (classic white-on-black / accent pasted title bar) */
+.zine-label-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  background-color: var(--text-primary);
+  color: var(--bg-canvas);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Zine Booklet Spine with Saddle-Stitch Staples */
+.zine-spread {
+  position: relative;
+  border: 2px solid var(--border-strong);
+  background-color: color-mix(in srgb, var(--bg-surface) 95%, var(--bg-canvas));
+  box-shadow: 10px 10px 0 var(--punk-shadow);
+}
+
+/* Uniform hover border highlight on bordered inputs, selects, and textareas */
+input.border:hover:not(:focus):not(:disabled),
+select.border:hover:not(:focus):not(:disabled),
+textarea.border:hover:not(:focus):not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent-primary) 85%, var(--border-strong));
+}
+
+/* Punk hazard-tape progress bar fill */
+.kinetic-meter-fill {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    var(--accent-primary) 0px,
+    var(--accent-primary) 8px,
+    var(--accent-secondary) 8px,
+    var(--accent-secondary) 13px
+  );
+}
+
+/* Bold condensed Letraset zine display headings */
+.kinetic-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
