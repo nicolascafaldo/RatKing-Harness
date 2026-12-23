@@ -1,17 +1,50 @@
-# Llamero
+# RATKING
 
-Local-first `llama.cpp` model daemon, OpenAI-compatible API proxy, native Electron desktop app, and autonomous coding-agent harness — built for privacy, speed, and full local control.
+**Local-first `llama.cpp` multi-agent swarm engine, exact GGUF VRAM auto-tuner, OpenAI-compatible proxy, and DIY punk-zine desktop studio.**
 
-## Highlights
+Run **any** local GGUF model (Llama, Qwen, DeepSeek, Gemma, Mistral, Phi, or custom fine-tunes) across isolated parallel git worktrees — 100% offline, zero telemetry, full hardware control.
 
-- **Local Model Daemon & OpenAI Proxy**: Config-driven `llama-server` lifecycle (`models.yaml`) with on-demand model swapping, idle VRAM unloading, exact KV-cache prompt/context token accounting, Hugging Face GGUF pulling, GGUF security scanning, GPU backend rebuilding (Vulkan, CUDA, ROCm, Metal, CPU), and optional remote OAuth provider routing.
-- **Coding-Agent Harness & Resizable Workspace**: Plan & Build modes, switchable personas, streaming reasoning thoughts, drag-resizable right-side workbench (embedded Browser preview, Artifacts & Git Diff viewer, Swarm Board), and automatic host-environment discovery (OS, Flatpak, RPM/DNF, npm, Python, Cargo, containers, AppImages, and `/opt` installs).
-- **Turn-Level Checkpoints & Instant Rewind**: Automatic zero-side-effect shadow git tree snapshots before every user prompt (never touches your real git index, `HEAD`, or stash) with one-click **Chat + Files** or **Chat Only** rewind directly from any user message.
-- **Repo Symbol Map & Live Diagnostics**: Built-in `repo_map` (mtime-cached symbol index for TS/JS/Python/Rust/Go), `find_symbol` (definitions + ripgrep references), `get_diagnostics` (`tsc`, `ruff`, `cargo check`, `go vet`), and instant post-edit syntax validation (`esbuild`, `node --check`, `py_compile`, JSON) right after `write_file` / `patch_file`.
-- **Native Multi-Agent Swarm**: Parallel worker orchestration in isolated git worktrees with GPU slot semaphore, per-slot context budgeting, and a live Swarm Board UI.
-- **Declarative Lifecycle Hooks (`llamero.jsonc`)**: Deterministic `PreToolUse` (exit code `2` blocks tool calls), `PostToolUse`, `SessionStart`, and `TurnComplete` shell hooks with glob tool matchers, configurable in **Settings → Policies & Rules**.
-- **`llamero-store` Community Marketplace**: Browse, inspect, and install community **Plugins (Skills)**, **MCP Servers**, **Custom Tools**, and **Personas** from **Tooling → Store** with SHA-256 verification, zip-slip protection, and pre-install static security auditing (see [`README-STORE.md`](./README-STORE.md)).
-- **Desktop-First Isolation**: In Electron desktop mode (`npm run desktop`), the UI communicates over a private ephemeral loopback bridge authenticated by a per-launch token. The user-facing web server (`:3000`) stays **OFF** by default until manually started in **Settings → Network & Tunnels**.
+[Downloads & Site](./docs/downloads.html) · [Architecture](./docs/ARCHITECTURE.md) · [Models & VRAM Guide](./docs/MODELS_AND_VRAM.md) · [Swarm & Tooling](./docs/SWARM_AND_TOOLING.md) · [Setup & Hosting](./docs/SETUP_AND_HOSTING.md) · [Terms of Service](./TERMS.md) · [Apache 2.0 License](./LICENSE)
+
+---
+
+## Application Screenshots
+
+### Swarm-First Workspace (`Anarchy Zine` Theme)
+Prompt and monitor parallel coding agents directly in the main workspace view. Each worker executes in its own isolated git worktree with a shared GPU slot semaphore and turn-level shadow git checkpoints.
+
+![RatKing Multi-Agent Swarm Workspace](docs/assets/screenshots/swarm-workspace.jpg)
+
+### Models, Hugging Face GGUF Hub & Exact VRAM Auto-Tuner
+Live GPU/VRAM & Linux `MemAvailable` RAM telemetry, integrated Hugging Face GGUF search/downloads, and exact GGUF header-driven KV-cache + split-shard VRAM budgeting (`full-gpu`, `partial-gpu`, or `cpu-only`).
+
+![RatKing Models and Exact VRAM Auto-Tune](docs/assets/screenshots/models-vram-autotune.jpg)
+
+### Settings, Swarm-Native Tooling & Punk-Zine Themes (`Xerox Flyer` Theme)
+Switch between 3 handcrafted punk-zine themes (**Anarchy Zine**, **Xerox Flyer**, **Toxic Pit**) over a multilingual rat-tabloid newspaper collage backdrop, with swarm-native tools, MCP servers, plugins, lifecycle hooks, and daemon logs unified in Settings.
+
+![RatKing Settings and Xerox Flyer Theme](docs/assets/screenshots/settings-xerox-flyer.jpg)
+
+### Git Worktree Diffs & Shadow Checkpoint Rewind (`Toxic Pit` Theme)
+Review side-by-side diffs from isolated worker branches, merge cleanly with `--no-ff` traceability, or rewind chat and workspace files to any prior turn via zero-side-effect shadow git trees.
+
+![RatKing Toxic Pit Git Worktree Diff Workbench](docs/assets/screenshots/toxic-pit-worktree-diff.jpg)
+
+---
+
+## Core Features
+
+- **Swarm-First Workspace (Model-Agnostic)**: Launch and steer multi-agent coding swarms with **any** local GGUF model or configured provider. Workers run in isolated `.swarm/` git worktrees backed by a GPU slot semaphore (`-np`) and per-slot context budgeting.
+- **Exact GGUF VRAM & Auto-Setup Engine**:
+  - Reads exact GGUF binary header geometry (`block_count`, `head_count_kv`, per-layer hybrid arrays, `key_length`, `value_length`, DeepSeek MLA `kv_lora_rank`, and native `context_length`).
+  - Sums all shards (`-00001-of-0000N.gguf`) for split GGUF models automatically.
+  - Budgets against **real free VRAM** (NVIDIA `nvidia-smi`, AMD Linux sysfs + APU GTT unified pool, Apple Silicon Metal unified memory) and Linux `/proc/meminfo` `MemAvailable`, cleanly downgrading from `full-gpu` to `partial-gpu` using real layer counts when KV cache exceeds headroom.
+  - One-click **Apply Swarm Preset (`-np 4`)** auto-tunes context and persists `--no-mmproj` + `--ctx-checkpoints 4` safely without OOMing.
+- **Integrated Hugging Face GGUF Hub & Security Scanner**: Search, inspect, and pull quantized GGUFs directly inside **Models**, with passive GGUF structural safety scanning (oversized metadata blobs, malformed headers, slack/trailing-byte checks) and automatic sibling `mmproj` pairing.
+- **Turn-Level Shadow Git Checkpoints & Instant Rewind**: Captures zero-side-effect shadow git tree snapshots before every turn (never mutating your real `HEAD`, index, or stash) with one-click **Chat + Files** or **Chat Only** rewind.
+- **Swarm-Native Tooling, MCP Servers, Plugins & Hooks**: Unified under **Settings** — drop-in stdio/HTTP MCP servers, executable custom tools, slash-command skills, personas, and deterministic `PreToolUse` / `PostToolUse` / `SessionStart` / `TurnComplete` hooks in `llamero.jsonc`.
+- **Desktop-First Isolation**: In Electron desktop mode (`npm run desktop`), the UI talks over a private ephemeral `127.0.0.1` loopback bridge protected by a per-launch desktop token, keeping the user-facing web server (`:3000`) **OFF** until explicitly started in Settings.
+- **Three Punk-Zine Themes**: **Anarchy Zine** (inverted xerox dark + crimson/yellow), **Xerox Flyer** (aged newsprint light + toner black/riot red), and **Toxic Pit** (club-wall dark + highlighter lime/magenta), layered over a multilingual black-and-white rat-tabloid collage backdrop.
 
 ---
 
@@ -25,29 +58,24 @@ flowchart LR
         API["OpenAI-Compatible API Clients (/v1/*)"]
     end
 
-    subgraph Core["Llamero Backend (server.ts)"]
+    subgraph Core["RatKing Backend (server.ts)"]
         Bridge["Private Ephemeral Bridge (127.0.0.1 + Desktop Token)"]
         Express["Express Router + SSE Event Stream"]
     end
 
-    subgraph Runtime["Model & Provider Layer"]
+    subgraph Runtime["Model, VRAM & Hardware Layer"]
         Lifecycle["llama-server Lifecycle (Swap / Idle Unload / KV Accounting)"]
-        HF["HF GGUF Puller + Security Scanner + Backend Builder"]
-        OAuth["Remote OAuth Provider Router"]
+        AutoTune["Exact GGUF Auto-Tuner (Headers / Split Shards / -ngl)"]
+        HF["HF GGUF Hub + Security Scanner + GPU Backend Builder"]
+        Telemetry["Live Telemetry (NVIDIA / AMD + APU GTT / Apple Metal / MemAvailable)"]
     end
 
-    subgraph Harness["Coding-Agent Harness"]
+    subgraph Swarm["Swarm-First Coding Harness"]
+        Board["Swarm Manager (Git Worktrees + GPU Slot Semaphore)"]
         Orch["Agent Orchestrator (Plan / Build / Personas)"]
-        Checkpoints["Shadow Git Checkpoints (checkpointService)"]
-        CodeIntel["Repo Map, Symbol Lookup & Diagnostics"]
-        Hooks["Lifecycle Hooks (PreToolUse / PostToolUse / SessionStart / TurnComplete)"]
-        HostEnv["Host Environment Discovery (OS / Flatpak / DNF / npm / Containers)"]
-    end
-
-    subgraph Extensions["Swarm & Extensions"]
-        Swarm["Native Swarm Manager (Git Worktrees + GPU Slot Semaphore)"]
-        MCP["MCP Servers, Custom Tools & Slash Plugins"]
-        Store["llamero-store Marketplace (SHA-256 + Static Audit)"]
+        Checkpoints["Shadow Git Checkpoints & Instant Rewind"]
+        CodeIntel["Repo Map, Symbol Lookup & Post-Edit Diagnostics"]
+        Ext["Swarm-Native MCP Servers, Tools, Plugins & Lifecycle Hooks"]
     end
 
     Desktop -->|"X-Llamero-Desktop-Token"| Bridge
@@ -56,67 +84,56 @@ flowchart LR
     API --> Express
 
     Express --> Lifecycle
+    Express --> AutoTune
     Express --> HF
-    Express --> OAuth
+    Express --> Telemetry
+    Express --> Board
     Express --> Orch
-    Express --> Swarm
-    Express --> Store
 
+    AutoTune --> Telemetry
+    Board --> Orch
     Orch --> Checkpoints
     Orch --> CodeIntel
-    Orch --> Hooks
-    Orch --> HostEnv
-    Orch --> MCP
+    Orch --> Ext
     Orch --> Lifecycle
-    Swarm --> Orch
-```
-
-## Agent Turn, Safety & Rewind Flow
-
-```mermaid
-flowchart TD
-    Start["User Sends Prompt"] --> Snap["Capture Shadow Git Checkpoint (Temp GIT_INDEX_FILE)"]
-    Snap --> Model["Model Reasoning & Tool Call"]
-    Model --> PreHook{"PreToolUse Hook (llamero.jsonc)"}
-    PreHook -->|"Exit Code 2"| Blocked["Block Tool Call & Return Reason to Model"]
-    Blocked --> Model
-    PreHook -->|"Allow / Exit 0"| Policy{"Permission Policy Check"}
-    Policy -->|"Ask / Deny"| Approval["User Approval Prompt or Deny"]
-    Policy -->|"Allow"| Exec["Execute Tool (Workspace / Code Intel / Shell / MCP / Swarm)"]
-    Approval -->|"Approved"| Exec
-    Exec --> EditCheck{"Was write_file or patch_file?"}
-    EditCheck -->|"Yes"| Syntax["Run Fast Post-Edit Syntax Check (esbuild / node / py_compile / JSON)"]
-    EditCheck -->|"No"| PostHook["Run PostToolUse Hooks"]
-    Syntax --> PostHook
-    PostHook --> MoreTools{"More Tool Calls?"}
-    MoreTools -->|"Yes"| Model
-    MoreTools -->|"No"| Done["Run TurnComplete Hooks & Stream Final Response"]
-    Done -.->|"One-Click Rewind on Any User Turn"| Rewind["Restore Chat + Files (or Chat Only) to Shadow Tree SHA"]
 ```
 
 ---
 
 ## Quick Start
 
-### Desktop App (Recommended)
+### Prerequisites
+
+- **Node.js 22+** and **npm** (or Bun)
+- **`llama-server`** from [`llama.cpp`](https://github.com/ggml-org/llama.cpp) (or let RatKing build it for CUDA, Vulkan, ROCm, Metal, or CPU from **Settings → GPU Backend**)
+- **Git** (used for isolated swarm worktrees and shadow checkpoints)
+
+### 1. Run as Standalone Desktop App (Recommended)
 
 ```bash
+git clone https://github.com/<your-org>/ratking.git
+cd ratking
 npm install
 npm run desktop
 ```
 
-Launches the standalone Electron desktop window with the local backend running privately on an ephemeral loopback port. To expose the local web UI or LAN/tunnel access, enable the web server manually in **Settings → Network & Tunnels**.
-
-### Development Web Server
+### 2. Run as Local Web Server (`http://127.0.0.1:3000`)
 
 ```bash
 npm install
 npm run dev
 ```
 
-Starts the Express API + Vite dev server on `http://127.0.0.1:3000` (configured via `.env` / `.env.example`).
+### 3. Fedora 45 Automated Installer (GPU Detection + `llama.cpp` Build)
 
-### Common Commands
+```bash
+chmod +x scripts/setup-fedora45.sh
+./scripts/setup-fedora45.sh
+```
+
+---
+
+## Common Commands
 
 | Command | Purpose |
 | --- | --- |
@@ -124,79 +141,69 @@ Starts the Express API + Vite dev server on `http://127.0.0.1:3000` (configured 
 | `npm run dev` | Start Express API + Vite dev server on port 3000 (`tsx server.ts`) |
 | `npm run start` | Start the production server (`node server.ts`) |
 | `npm run lint` | Type-check the TypeScript codebase (`tsc --noEmit`) |
-| `npm run build` | Build the hosted public website bundle to `dist/` |
-| `npm run build:app` | Build the standalone Llamero application UI (no website) to `dist-app/` |
-| `npm run package:release` | Package the standalone app-only bundle at `releases/llamero.zip` |
-| `./scripts/setup-fedora45.sh` | Detect GPU backend, compile `llama.cpp`, and install Llamero on Fedora 45 |
+| `npm run test:unit` | Run unit tests (exact GGUF VRAM auto-tuner, MCP client, swarm worktree merge) |
+| `npm run build` | Build production frontend bundle to `dist/` |
+| `npm run build:app` | Build standalone app-only UI bundle to `dist-app/` |
+| `npm run package:release` | Package standalone app-only archive at `releases/llamero.zip` |
 
 ---
 
 ## Repository Structure
 
 ```text
-Llamero/
-├── server.ts                        # Express entry point (API, OpenAI proxy, SSE, manual web server)
+ratking/
+├── server.ts                        # Express entry point (API, OpenAI proxy, SSE, web-server control)
 ├── models.yaml                      # Authoritative llama-server model registry & presets
-├── llamero.jsonc                    # MCP servers, disabled tools, store registries & lifecycle hooks
-├── server/                          # Backend services & managers
-│   ├── lifecycle.ts                 # llama-server process lifecycle, swapping & idle unloading
-│   ├── agentOrchestrator.ts         # Local coding-agent loop, tool policy, KV accounting
-│   ├── checkpointService.ts         # Shadow git tree snapshots & instant rewind
-│   ├── codeIntelligenceService.ts   # repo_map, find_symbol, diagnostics & post-edit syntax checks
+├── llamero.jsonc                    # Swarm-native MCP servers, tools, plugins & lifecycle hooks
+├── LICENSE                          # Apache License 2.0
+├── TERMS.md                         # Terms of Service & Local-First Software Notice
+├── downloads.html                   # Root GitHub Pages downloads entry (mirrors docs/downloads.html)
+├── server/                          # Backend managers & services
+│   ├── autoTunerService.ts          # Exact GGUF KV cache, split-shard & partial-GPU auto-tuner
+│   ├── telemetry.ts                 # Live NVIDIA, AMD sysfs/APU, Apple Metal & Linux MemAvailable
+│   ├── ggufSecurityScanner.ts       # Passive GGUF security audit + exact GGUF header metadata reader
+│   ├── lifecycle.ts                 # llama-server lifecycle, model swapping & idle VRAM unloading
+│   ├── swarmManager.ts              # Multi-agent swarm with isolated git worktrees & slot semaphore
+│   ├── agentOrchestrator.ts         # Coding-agent loop, tool policy & context accounting
+│   ├── checkpointService.ts         # Shadow git tree snapshots & instant turn rewind
+│   ├── codeIntelligenceService.ts   # repo_map, find_symbol, diagnostics & syntax checks
 │   ├── hooksService.ts              # PreToolUse / PostToolUse / SessionStart / TurnComplete runner
-│   ├── swarmManager.ts              # Multi-agent swarm with git worktrees & GPU slot semaphore
-│   ├── storeService.ts              # llamero-store catalog, SHA-256 verify & static security audit
-│   ├── hostEnvironment.ts           # OS, package manager, Flatpak, AppImage & /opt discovery
-│   ├── workspaceService.ts          # File tree, git diff/revert & safe workspace file operations
-│   ├── browserService.ts            # Embedded headless browser preview & automation
-│   ├── extensionsStore.ts           # Drop-in MCP, tool & plugin loader + llamero.jsonc persistence
-│   ├── mcpManager.ts                # Stdio & HTTP MCP client lifecycle
-│   ├── providerRouter.ts            # Local llama-server + remote OAuth provider routing
-│   ├── oauthManager.ts              # OAuth device/PKCE flows for remote providers
-│   ├── networkManager.ts            # LAN & tunnel exposure management
-│   ├── hfService.ts                 # Hugging Face GGUF search & downloads
-│   ├── localScanner.ts              # Local GGUF discovery
-│   ├── ggufSecurityScanner.ts       # GGUF metadata & safety inspection
-│   ├── backendBuilder.ts            # llama.cpp GPU backend compilation (Vulkan/CUDA/ROCm/CPU)
-│   ├── configStore.ts               # models.yaml persistence
-│   ├── harnessStore.ts              # .llamad/ session, harness & persona persistence
-│   └── telemetry.ts                 # GPU / VRAM / CPU / RAM telemetry
-├── src/                             # Standalone React 19 + Tailwind CSS v4 app (zero website code)
-│   ├── App.tsx                      # Root application shell & SSE state sync
-│   ├── components/                  # SettingsView, ToolingView, StorePanel, WebServerControlCard, etc.
-│   │   ├── workspace/               # WorkspaceView (resizable), SwarmBoardPanel, ArtifactsWorkbench
-│   │   └── ui/                      # Shared UI primitives (PillSwitch, etc.)
-│   ├── themes/                      # Theme definitions
-│   └── utils/                       # Client helpers
-├── shared/                          # Isomorphic TypeScript types & flag builders
-│   ├── types.ts                     # Daemon, model, telemetry & host types
-│   ├── harnessTypes.ts              # Sessions, tools, checkpoints, hooks & permissions
-│   ├── swarmTypes.ts                # Swarm snapshots, workers & board messages
-│   ├── storeTypes.ts                # llamero-store registry, manifest & audit report types
-│   ├── oauthTypes.ts                # Remote OAuth provider types
-│   ├── networkTypes.ts              # Network & tunnel state types
-│   ├── llamaFlags.ts                # llama-server flag schema & per-slot context math
-│   └── cliArgs.ts                   # CLI argument parsing helpers
-├── desktop/                         # Standalone Electron desktop wrapper
-│   ├── launch.mjs                   # Cross-platform Electron launcher
-│   ├── main.mjs                     # Private ephemeral bridge, desktop token & crash logging
-│   ├── preload.mjs                  # Sandboxed IPC preload bridge
-│   └── install-fedora-desktop.sh    # Fedora .desktop launcher installer
-├── extensions/                      # Drop-in runtime extensions
-│   ├── mcps/                        # Bundled & installed local MCP servers
-│   ├── tools/                       # Executable custom tools (.sh, .py, .mjs)
-│   └── plugins/                     # Slash-command plugins & skills (<name>/SKILL.md)
-├── website/                         # Separate public marketing/docs site (excluded from llamero.zip)
-├── docs/                            # Governance modes, llamero-store spec & extension docs
+│   ├── hfService.ts                 # Hugging Face GGUF search, shard-aware VRAM & downloads
+│   ├── localScanner.ts              # Local GGUF discovery & sibling mmproj auto-pairing
+│   ├── extensionsStore.ts           # Drop-in MCP, tool & plugin registry
+│   ├── mcpManager.ts                # Stdio & Streamable HTTP MCP client
+│   └── backendBuilder.ts            # llama.cpp GPU backend builder (Vulkan/CUDA/ROCm/Metal/CPU)
+├── src/                             # React 19 + Tailwind CSS v4 punk-zine SPA
+│   ├── App.tsx                      # Root shell, theme manager & SSE state sync
+│   ├── components/                  # ModelConfigView, ModelEditorDrawer, SettingsView, LlameroMark, NewspaperCollageBackdrop
+│   ├── components/workspace/        # Swarm-first WorkspaceView, SwarmBoardPanel, ArtifactsWorkbench
+│   └── themes/                      # Anarchy Zine, Xerox Flyer & Toxic Pit theme definitions
+├── shared/                          # Isomorphic TypeScript types & llama-server flag schemas
+├── desktop/                         # Electron desktop wrapper & Fedora launcher installer
+├── extensions/                      # Swarm-native MCPs, executable custom tools & slash plugins
+├── docs/                            # Documentation + GitHub Pages static site
+│   ├── index.html                   # Punk-zine project showcase site (GitHub Pages root)
+│   ├── downloads.html               # Punk-zine downloads & installer page
+│   ├── tos.html                     # Styled Terms of Service page
+│   ├── license.html                 # Styled Apache 2.0 & third-party licenses page
+│   ├── assets/                      # Screenshots, newspaper collage plates, site CSS & JS
+│   ├── ARCHITECTURE.md              # Technical architecture & data-flow guide
+│   ├── MODELS_AND_VRAM.md           # GGUF auto-tune, KV math & hardware telemetry reference
+│   ├── SWARM_AND_TOOLING.md         # Swarm worktrees, checkpoints, MCP, plugins & hooks guide
+│   ├── SETUP_AND_HOSTING.md         # Desktop, server, Fedora 45 & GitHub Pages deployment guide
+│   └── MODES.md                     # Sensitive-space governance modes
 ├── scripts/                         # setup-fedora45.sh & build-release.mjs
-├── releases/                        # Packaged app-only archive (llamero.zip)
-└── .llamad/                         # Local runtime state (sessions, personas, crash logs — untracked)
+└── tests/js/                        # Unit test suites (autoTuner, mcpManager, swarmMerge)
 ```
 
-## Further Reading
+---
 
-- **[`README-STORE.md`](./README-STORE.md)** — Using and publishing to `llamero-store` (community plugins, MCPs, tools, and personas)
-- **[`AGENTS.md`](./AGENTS.md)** — Repository architecture, file placement rules, and invariants for coding agents
-- **[`docs/MODES.md`](./docs/MODES.md)** — Sensitive-space governance modes (Assurance, Cleanroom, Utilities)
-- **[`docs/LLAMERO_STORE.md`](./docs/LLAMERO_STORE.md)** — `llamero-store` technical specification and security model
-- **[`docs/extensions/`](./docs/extensions/)** — Bundled extension-suite decisions and setup notes
+## Documentation & Legal
+
+- **[GitHub Pages Site & Downloads (`docs/downloads.html`)](./docs/downloads.html)** — Punk-zine static site ready for GitHub Pages (`Deploy from branch → /docs`)
+- **[Architecture Guide (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** — Backend managers, SSE streaming, Electron bridge, and invariants
+- **[Models & VRAM Guide (`docs/MODELS_AND_VRAM.md`)](./docs/MODELS_AND_VRAM.md)** — Exact GGUF KV math, split shards, `-np` swarm slots, and GPU/RAM probing
+- **[Swarm & Tooling Guide (`docs/SWARM_AND_TOOLING.md`)](./docs/SWARM_AND_TOOLING.md)** — Git worktree swarms, shadow checkpoints, MCP servers, plugins, and lifecycle hooks
+- **[Setup & Hosting Guide (`docs/SETUP_AND_HOSTING.md`)](./docs/SETUP_AND_HOSTING.md)** — Desktop launch, Fedora 45 build script, LAN/tunnels, and GitHub Pages setup
+- **[Terms of Service (`TERMS.md`)](./TERMS.md)** — Local-first notice, third-party model licensing, and autonomous execution responsibilities
+- **[License (`LICENSE`)](./LICENSE)** — Apache License 2.0

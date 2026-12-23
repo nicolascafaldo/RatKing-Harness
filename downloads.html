@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="anarchy-zine">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Downloads — RatKing Local GGUF Swarm Coding Agent</title>
+  <meta name="description" content="Download RatKing standalone desktop releases, Linux Fedora setup script, starter models.yaml and llamero.jsonc configs, or build from source." />
+  <meta property="og:title" content="Download RatKing" />
+  <meta property="og:description" content="Grab the standalone RatKing release bundle, setup scripts, and hardware acceleration instructions for CUDA, ROCm, Vulkan, and Apple Metal." />
+  <meta property="og:image" content="docs/assets/screenshots/models-vram-autotune.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="docs/assets/ratking-site.css" />
+</head>
+<body class="zine-grain">
+  <div class="kinetic-canvas-bg">
+    <!-- 3-Zone Top Header -->
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="docs/index.html" class="brand-mini" aria-label="RatKing Home">
+          <svg viewBox="0 0 64 64" class="brand-mini-icon" fill="none" aria-hidden="true">
+            <path d="M21 16.8 L18.8 6 L27 11.4 L32 2.8 L37 11.4 L45.2 6 L43 16.8 Z" fill="var(--accent-secondary)" stroke="var(--bg-canvas)" stroke-width="1.35" stroke-linejoin="miter" />
+            <g transform="translate(32 36)">
+              <g transform="rotate(36)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(108)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(180)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(252)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(324)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <circle cx="0" cy="0" r="6.4" fill="var(--accent-primary)" stroke="var(--bg-canvas)" stroke-width="1.6" />
+            </g>
+          </svg>
+          <span class="brand-mini-word">RATKING</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="docs/index.html">Overview</a>
+          <a href="downloads.html" aria-current="page">Downloads</a>
+          <a href="docs/index.html#docs">Docs</a>
+          <a href="docs/tos.html">Terms</a>
+          <a href="docs/license.html">License</a>
+        </nav>
+
+        <div class="header-cta">
+          <a href="#bundles" class="kinetic-btn kinetic-btn-primary kinetic-btn-sm">Get Release Zip</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <!-- DOWNLOADS HERO & RELEASE BUNDLES -->
+      <section id="bundles" class="zine-spread" aria-label="RatKing Downloads">
+        <div class="zine-masthead-bar">
+          <div class="zine-meta-line">
+            <span>RATKING DISTRIBUTION SHEET</span>
+            <span class="zine-meta-sep" aria-hidden="true">★</span>
+            <span>SELF-HOSTED &amp; DESKTOP</span>
+            <span class="zine-meta-sep" aria-hidden="true">·</span>
+            <span>APACHE 2.0</span>
+          </div>
+
+          <div class="theme-switcher" role="group" aria-label="Switch punk zine theme">
+            <span class="theme-switcher-label">Theme:</span>
+            <button type="button" class="theme-btn" data-theme-pick="anarchy-zine" aria-pressed="true">
+              <span class="theme-swatch" style="background:#FF1744"></span>Anarchy Zine
+            </button>
+            <button type="button" class="theme-btn" data-theme-pick="xerox-flyer" aria-pressed="false">
+              <span class="theme-swatch" style="background:#ECE5D5"></span>Xerox Flyer
+            </button>
+            <button type="button" class="theme-btn" data-theme-pick="toxic-pit" aria-pressed="false">
+              <span class="theme-swatch" style="background:#B4FF00"></span>Toxic Pit
+            </button>
+          </div>
+        </div>
+
+        <div class="brand-lockup" style="margin-bottom: 18px;">
+          <div class="emblem-patch-wrap">
+            <span aria-hidden="true" class="zine-tape" style="top:-10px; left:50%; transform:translateX(-50%) rotate(-6deg); width:50px; height:14px;"></span>
+            <div class="emblem-patch">
+              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M21 16.8 L18.8 6 L27 11.4 L32 2.8 L37 11.4 L45.2 6 L43 16.8 Z" fill="var(--accent-secondary)" stroke="var(--bg-canvas)" stroke-width="1.35" stroke-linejoin="miter" />
+                <g transform="translate(32 36)">
+                  <g transform="rotate(36)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+                  <g transform="rotate(108)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+                  <g transform="rotate(180)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+                  <g transform="rotate(252)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+                  <g transform="rotate(324)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+                  <circle cx="0" cy="0" r="6.4" fill="var(--accent-primary)" stroke="var(--bg-canvas)" stroke-width="1.6" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="ransom-row" aria-label="RATKING">
+              <span aria-hidden="true" class="ransom-tile is-accent" style="transform:rotate(-4deg)">R</span>
+              <span aria-hidden="true" class="ransom-tile is-ink" style="transform:rotate(3deg)">A</span>
+              <span aria-hidden="true" class="ransom-tile is-outline is-mono" style="transform:rotate(-2.5deg)">T</span>
+              <span aria-hidden="true" class="ransom-tile is-secondary" style="transform:rotate(4deg)">K</span>
+              <span aria-hidden="true" class="ransom-tile is-ink is-mono" style="transform:rotate(-3.5deg)">I</span>
+              <span aria-hidden="true" class="ransom-tile is-accent" style="transform:rotate(2.5deg)">N</span>
+              <span aria-hidden="true" class="ransom-tile is-ink" style="transform:rotate(-4.5deg)">G</span>
+            </div>
+          </div>
+          <span class="zine-stamp">DOWNLOADS &amp; PACKAGES</span>
+        </div>
+
+        <h1 class="hero-headline" style="margin-top:8px;">Grab The Standalone App Or Build From Source</h1>
+        <p class="hero-subcopy">
+          Every package runs 100% locally against your own GGUF weights and <code>llama-server</code> binary. Desktop mode isolates an ephemeral loopback bridge behind <code>X-Llamero-Desktop-Token</code> and leaves the LAN web server off until you enable it.
+        </p>
+
+        <!-- BENTO DOWNLOADS GRID -->
+        <div class="bento-downloads">
+          <article class="kinetic-card">
+            <span class="zine-label-strip" style="margin-bottom:12px;">PRIMARY RELEASE ARCHIVE</span>
+            <h2 class="card-title" style="font-size:26px;">RatKing Standalone Bundle (llamero.zip)</h2>
+            <p class="card-copy">
+              Pre-built standalone application UI, bundled Node.js server (<code>server.mjs</code>), Electron desktop launcher, swarm extensions, and starter manifests. Unpack anywhere and launch with Node 20+ or Electron.
+            </p>
+            <div class="meta-strip">INCLUDES: DIST-APP · SERVER.MJS · DESKTOP/ · EXTENSIONS/ · MODELS.YAML</div>
+            <div class="cta-row" style="margin-top:18px;">
+              <a href="releases/llamero.zip" data-gh-release="llamero.zip" class="kinetic-btn kinetic-btn-primary">Download Release Zip</a>
+              <a href="releases/" data-gh-release="" class="kinetic-btn">All GitHub Releases</a>
+            </div>
+          </article>
+
+          <div class="bento-stack">
+            <article class="kinetic-card">
+              <h3 class="card-title">Fedora / Linux Auto-Setup Script</h3>
+              <p class="card-copy">
+                Installs Node.js, builds <code>llama.cpp</code> with detected GPU backend, sets up desktop launcher, and verifies models directory.
+              </p>
+              <div class="cta-row" style="margin-top:14px;">
+                <a href="scripts/setup-fedora45.sh" data-gh-raw="scripts/setup-fedora45.sh" class="kinetic-btn kinetic-btn-secondary kinetic-btn-sm" download>Download setup-fedora45.sh</a>
+              </div>
+            </article>
+
+            <article class="kinetic-card">
+              <h3 class="card-title">Starter Config Manifests</h3>
+              <p class="card-copy">
+                Clean template files for model definitions and MCP/plugin/hook wiring. Drop both in your RatKing root directory.
+              </p>
+              <div class="cta-row" style="margin-top:14px;">
+                <a href="models.yaml" data-gh-raw="models.yaml" class="kinetic-btn kinetic-btn-sm" download>models.yaml</a>
+                <a href="llamero.jsonc" data-gh-raw="llamero.jsonc" class="kinetic-btn kinetic-btn-sm" download>llamero.jsonc</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 600 10" preserveAspectRatio="none" class="torn-divider" fill="none" aria-hidden="true">
+          <path d="M0 5 L18 2 L34 7 L52 3 L71 8 L90 2 L112 6 L133 3 L156 8 L178 2 L199 7 L222 3 L244 7 L268 2 L292 8 L314 3 L337 6 L360 2 L384 8 L408 3 L431 7 L454 2 L478 7 L502 3 L526 8 L548 2 L572 7 L600 4" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+        </svg>
+
+        <!-- INTERACTIVE OS INSTALL TABS -->
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="punk-slashes" aria-hidden="true"><span></span><span></span><span></span></span>
+            <h2 class="section-title">Quick Install By Platform</h2>
+          </div>
+          <span class="section-kicker">REQUIRES NODE.JS 20+ · GIT · LLAMA-SERVER</span>
+        </div>
+
+        <div data-tab-group>
+          <div class="tab-bar" role="tablist" aria-label="Operating system install instructions">
+            <button type="button" role="tab" class="tab-btn" data-tab-target="linux" aria-selected="true">Linux (CUDA / ROCm / Vulkan)</button>
+            <button type="button" role="tab" class="tab-btn" data-tab-target="macos" aria-selected="false">macOS (Apple Silicon Metal)</button>
+            <button type="button" role="tab" class="tab-btn" data-tab-target="windows" aria-selected="false">Windows (PowerShell / WSL2)</button>
+            <button type="button" role="tab" class="tab-btn" data-tab-target="source" aria-selected="false">Build Release From Source</button>
+          </div>
+
+          <div class="tab-panel is-active" data-tab-panel="linux" role="tabpanel">
+            <div class="zine-cut-box">
+              <p class="card-copy">Unpack the release bundle (or clone the repo) and run the Fedora/Linux setup helper, or start directly on port <code>3000</code>:</p>
+              <div class="cmd-block">
+                <div class="cmd-block-header">
+                  <span>BASH · LINUX QUICKSTART</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-linux">COPY</button>
+                </div>
+                <pre id="cmd-linux">git clone https://github.com/&lt;your-org&gt;/&lt;your-repo&gt;.git ratking
+cd ratking
+npm install
+npm run build:app
+npm run desktop    # or: npm run dev (web UI on http://127.0.0.1:3000)</pre>
+              </div>
+              <div class="cmd-block">
+                <div class="cmd-block-header">
+                  <span>FEDORA 45 AUTOMATED INSTALLER</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-fedora">COPY</button>
+                </div>
+                <pre id="cmd-fedora">chmod +x ./scripts/setup-fedora45.sh
+./scripts/setup-fedora45.sh</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="macos" role="tabpanel">
+            <div class="zine-cut-box">
+              <p class="card-copy">Install <code>llama.cpp</code> via Homebrew (Metal GPU acceleration is automatic on M1/M2/M3/M4 unified memory) and start RatKing:</p>
+              <div class="cmd-block">
+                <div class="cmd-block-header">
+                  <span>ZSH · MACOS APPLE SILICON</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-macos">COPY</button>
+                </div>
+                <pre id="cmd-macos">brew install llama.cpp node git
+git clone https://github.com/&lt;your-org&gt;/&lt;your-repo&gt;.git ratking
+cd ratking
+npm install
+npm run dev        # Open http://127.0.0.1:3000</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="windows" role="tabpanel">
+            <div class="zine-cut-box">
+              <p class="card-copy">Install Node.js 20+, Git, and a Windows <code>llama-server.exe</code> build (CUDA or Vulkan), or run inside WSL2 with GPU passthrough:</p>
+              <div class="cmd-block">
+                <div class="cmd-block-header">
+                  <span>POWERSHELL · WINDOWS 11</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-win">COPY</button>
+                </div>
+                <pre id="cmd-win">winget install OpenJS.NodeJS.LTS Git.Git
+git clone https://github.com/&lt;your-org&gt;/&lt;your-repo&gt;.git ratking
+cd ratking
+npm install
+npm run dev</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="source" role="tabpanel">
+            <div class="zine-cut-box">
+              <p class="card-copy">Verify types, run unit tests (including the GGUF VRAM auto-tuner suite), and package a fresh standalone <code>releases/llamero.zip</code> archive:</p>
+              <div class="cmd-block">
+                <div class="cmd-block-header">
+                  <span>VERIFICATION &amp; RELEASE PACKAGING</span>
+                  <button type="button" class="copy-btn" data-copy-target="#cmd-source">COPY</button>
+                </div>
+                <pre id="cmd-source">npm run lint
+npm run test:unit
+npm run build
+npm run package:release   # Outputs releases/llamero.zip</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HARDWARE & VRAM COMPATIBILITY MATRIX -->
+      <section class="zine-spread" aria-label="Hardware and VRAM Support">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="punk-slashes" aria-hidden="true"><span></span><span></span><span></span></span>
+            <h2 class="section-title">Hardware &amp; VRAM Auto-Tuning Matrix</h2>
+          </div>
+          <span class="section-kicker">AUTOMATIC HARDWARE PROBE + EXACT GGUF MATH</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="zine-table">
+            <thead>
+              <tr>
+                <th>Accelerator / Platform</th>
+                <th>Telemetry Source</th>
+                <th>VRAM / Memory Strategy</th>
+                <th>Recommended Swarm Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>NVIDIA CUDA (Discrete)</strong></td>
+                <td><code>nvidia-smi</code> (live free + total MiB)</td>
+                <td>Full GPU offload when weights + KV + compute fit; automatic partial <code>--n-gpu-layers</code> split into RAM when oversized.</td>
+                <td>2–4 parallel slots (<code>--parallel</code>) with Flash Attention + <code>q8_0</code> KV.</td>
+              </tr>
+              <tr>
+                <td><strong>AMD ROCm / Vulkan (Discrete)</strong></td>
+                <td><code>rocm-smi</code> / <code>amd-smi</code> / Linux <code>sysfs</code></td>
+                <td>Reads dedicated VRAM + live usage from sysfs/ROCm; prevents silent OOM by reserving compute + display headroom.</td>
+                <td>2–4 parallel slots with Vulkan or ROCm backend and quantized KV cache.</td>
+              </tr>
+              <tr>
+                <td><strong>AMD Strix Halo / Unified APU</strong></td>
+                <td>Linux DRM sysfs + <code>/proc/meminfo</code></td>
+                <td>Detects unified memory pool and applies a safe 75% unified budget cap so the OS stays responsive under large models.</td>
+                <td>High-context 30B–70B GGUFs or 2-agent parallel swarm.</td>
+              </tr>
+              <tr>
+                <td><strong>Apple Silicon (Metal)</strong></td>
+                <td><code>sysctl hw.memsize</code> + <code>system_profiler</code></td>
+                <td>Unified memory budgeting with automatic Metal offload and exact GQA KV-cache sizing per slot.</td>
+                <td>2–3 concurrent workers depending on total unified RAM.</td>
+              </tr>
+              <tr>
+                <td><strong>CPU-Only Workstation</strong></td>
+                <td><code>os.totalmem()</code> / <code>/proc/meminfo</code></td>
+                <td>Sets <code>--n-gpu-layers 0</code>, threads tuned to physical cores, and warns when context exceeds free RAM.</td>
+                <td>Single worker slot with 3B–14B Q4_K_M models.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISUAL PREVIEW STRIP -->
+      <section class="zine-spread" aria-label="Interface Preview">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="punk-slashes" aria-hidden="true"><span></span><span></span><span></span></span>
+            <h2 class="section-title">What You Are Installing</h2>
+          </div>
+          <span class="section-kicker">CLICK TO ZOOM · 3 BUILT-IN PUNK ZINE THEMES</span>
+        </div>
+
+        <div class="grid-2">
+          <figure
+            class="shot-frame"
+            data-lightbox-src="docs/assets/screenshots/models-vram-autotune.jpg"
+            data-lightbox-title="Models &amp; Exact GGUF VRAM Auto-Tuner"
+          >
+            <img
+              src="docs/assets/screenshots/models-vram-autotune.jpg"
+              alt="RatKing Models and VRAM auto-tuner screen"
+              referrerpolicy="no-referrer"
+            />
+            <figcaption class="shot-caption">
+              <div>
+                <div class="shot-caption-title">Exact GGUF VRAM Estimator</div>
+                <div class="shot-caption-sub">Weights + KV cache + compute buffer + partial offload</div>
+              </div>
+              <span class="zine-label-strip">ZOOM</span>
+            </figcaption>
+          </figure>
+
+          <figure
+            class="shot-frame"
+            data-lightbox-src="docs/assets/screenshots/toxic-pit-worktree-diff.jpg"
+            data-lightbox-title="Git Worktree Merge Diff &amp; Shadow Checkpoints"
+          >
+            <img
+              src="docs/assets/screenshots/toxic-pit-worktree-diff.jpg"
+              alt="RatKing Worktree diff and checkpoint rewind screen"
+              referrerpolicy="no-referrer"
+            />
+            <figcaption class="shot-caption">
+              <div>
+                <div class="shot-caption-title">Worktree Diff &amp; Checkpoint Rewind</div>
+                <div class="shot-caption-sub">Inspect every agent edit before merging to main</div>
+              </div>
+              <span class="zine-label-strip">ZOOM</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="zine-meta-line">
+          <span>RATKING</span>
+          <span class="zine-meta-sep" aria-hidden="true">★</span>
+          <span>APACHE LICENSE 2.0</span>
+          <span class="zine-meta-sep" aria-hidden="true">·</span>
+          <span>NO CLOUD REQUIRED</span>
+        </div>
+        <div class="footer-links">
+          <a href="docs/index.html">Overview</a>
+          <a href="downloads.html">Downloads</a>
+          <a href="docs/tos.html">Terms</a>
+          <a href="docs/license.html">License</a>
+          <a href="README.md" data-gh-repo="">GitHub</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="docs/assets/ratking-site.js" data-assets-base="docs/assets"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="anarchy-zine">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — RatKing</title>
+  <meta name="description" content="Terms of Service for RatKing, a local-first GGUF multi-agent coding workspace and llama-server control plane." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/ratking-site.css" />
+</head>
+<body class="zine-grain">
+  <div class="kinetic-canvas-bg">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a href="index.html" class="brand-mini" aria-label="RatKing Home">
+          <svg viewBox="0 0 64 64" class="brand-mini-icon" fill="none" aria-hidden="true">
+            <path d="M21 16.8 L18.8 6 L27 11.4 L32 2.8 L37 11.4 L45.2 6 L43 16.8 Z" fill="var(--accent-secondary)" stroke="var(--bg-canvas)" stroke-width="1.35" stroke-linejoin="miter" />
+            <g transform="translate(32 36)">
+              <g transform="rotate(36)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(108)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(180)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(252)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <g transform="rotate(324)"><path d="M-1.5 -10.5 C-5.8 -7.2, -6.5 -2.4, 0.6 -1.3 C4.4 -0.5, 5.4 -3.9, 3.3 -7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><path d="M-4.7 -10.4 L-6.4 -15.8 L-3.7 -20.2 L0 -26.2 L3.7 -20.2 L6.4 -15.8 L4.7 -10.4 L0 -12.3 Z" fill="currentColor" /><path d="M-4.4 -15.4 L-8.9 -19.4 L-3.4 -19.9 Z M4.4 -15.4 L8.9 -19.4 L3.4 -19.9 Z" fill="currentColor" /></g>
+              <circle cx="0" cy="0" r="6.4" fill="var(--accent-primary)" stroke="var(--bg-canvas)" stroke-width="1.6" />
+            </g>
+          </svg>
+          <span class="brand-mini-word">RATKING</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="index.html">Overview</a>
+          <a href="downloads.html">Downloads</a>
+          <a href="index.html#docs">Docs</a>
+          <a href="tos.html" aria-current="page">Terms</a>
+          <a href="license.html">License</a>
+        </nav>
+
+        <div class="header-cta">
+          <a href="downloads.html" class="kinetic-btn kinetic-btn-primary kinetic-btn-sm">Download RatKing</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <article class="zine-spread prose-zine">
+        <div class="zine-masthead-bar">
+          <div class="zine-meta-line">
+            <span>TERMS OF SERVICE</span>
+            <span class="zine-meta-sep" aria-hidden="true">★</span>
+            <span>EFFECTIVE 2026</span>
+            <span class="zine-meta-sep" aria-hidden="true">·</span>
+            <span>MIRRORS /TERMS.MD</span>
+          </div>
+
+          <div class="theme-switcher" role="group" aria-label="Switch punk zine theme">
+            <span class="theme-switcher-label">Theme:</span>
+            <button type="button" class="theme-btn" data-theme-pick="anarchy-zine" aria-pressed="true">
+              <span class="theme-swatch" style="background:#FF1744"></span>Anarchy Zine
+            </button>
+            <button type="button" class="theme-btn" data-theme-pick="xerox-flyer" aria-pressed="false">
+              <span class="theme-swatch" style="background:#ECE5D5"></span>Xerox Flyer
+            </button>
+            <button type="button" class="theme-btn" data-theme-pick="toxic-pit" aria-pressed="false">
+              <span class="theme-swatch" style="background:#B4FF00"></span>Toxic Pit
+            </button>
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-bottom:10px;">
+          <div class="section-title-group">
+            <span class="punk-slashes" aria-hidden="true"><span></span><span></span><span></span></span>
+            <h1 class="section-title">RatKing Terms of Service</h1>
+          </div>
+          <a href="../TERMS.md" data-gh-repo="/blob/main/TERMS.md" class="kinetic-btn kinetic-btn-sm">View Markdown Source</a>
+        </div>
+
+        <p>
+          By downloading, building, hosting, or running <strong>RatKing</strong> (including the desktop wrapper, local HTTP server, swarm orchestrator, and bundled extension suite), you agree to these Terms of Service in addition to the <a href="license.html">Apache License 2.0</a>.
+        </p>
+
+        <h2>1. Local-First Software &amp; Zero Telemetry</h2>
+        <p>
+          RatKing is open-source software executed on hardware you control. RatKing does not operate hosted cloud accounts, does not collect analytics or crash telemetry, and does not transmit your source code, prompts, or local GGUF models to the project maintainers. Any outbound requests occur only when you explicitly initiate them (for example, downloading models from Hugging Face or connecting a remote provider you configure).
+        </p>
+
+        <h2>2. Autonomous Agents, Shell Commands &amp; Git Worktrees</h2>
+        <p>
+          RatKing can spawn parallel coding agents that read files, apply patches, run shell commands, and create git worktrees inside workspaces you open. You are solely responsible for:
+        </p>
+        <ul>
+          <li>Reviewing generated diffs, test outputs, and command logs before merging changes or deploying code.</li>
+          <li>Maintaining backups and version control on repositories where autonomous agents operate.</li>
+          <li>Configuring lifecycle hooks, tool allowlists, and permission boundaries appropriate for your environment.</li>
+        </ul>
+
+        <h2>3. Third-Party Models, MCP Servers &amp; Plugins</h2>
+        <p>
+          Model weights (GGUF files), Hugging Face repositories, third-party MCP servers, and community plugins are governed by their respective authors&apos; licenses and terms. Downloading or loading a model through RatKing does not grant rights beyond the model publisher&apos;s license. Although RatKing includes a static GGUF metadata and chat-template security scanner, no static scanner guarantees that third-party weights or scripts are free of malicious behavior.
+        </p>
+
+        <h2>4. Network Exposure &amp; Desktop Web Server</h2>
+        <p>
+          In desktop mode, RatKing binds an ephemeral loopback bridge authenticated by a per-session token and keeps the optional LAN web server disabled by default. If you manually start the web server, bind to <code>0.0.0.0</code>, or expose RatKing through a reverse proxy or tunnel, you are solely responsible for authentication, TLS termination, and firewall controls.
+        </p>
+
+        <h2>5. Acceptable Use</h2>
+        <p>
+          You agree not to use RatKing to violate applicable laws, infringe intellectual property rights, or perform unauthorized access against systems you do not own or have explicit written permission to test.
+        </p>
+
+        <h2>6. Disclaimer of Warranty &amp; Limitation of Liability</h2>
+        <p>
+          RatKing is provided <strong>&ldquo;AS IS&rdquo;</strong>, without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy of AI-generated outputs, or non-infringement. In no event shall the RatKing authors or contributors be liable for any direct, indirect, incidental, special, or consequential damages (including hardware thermal/memory faults, lost data, or unintended repository modifications) arising from use of the software.
+        </p>
+
+        <h2>7. Updates to These Terms</h2>
+        <p>
+          These Terms may be updated alongside new releases in the repository&apos;s <code>TERMS.md</code> file. Continued use of newly downloaded releases constitutes acceptance of the revised Terms.
+        </p>
+      </article>
+
+      <footer class="site-footer">
+        <div class="zine-meta-line">
+          <span>RATKING</span>
+          <span class="zine-meta-sep" aria-hidden="true">★</span>
+          <span>TERMS OF SERVICE</span>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Overview</a>
+          <a href="downloads.html">Downloads</a>
+          <a href="tos.html">Terms</a>
+          <a href="license.html">License</a>
+          <a href="../README.md" data-gh-repo="">GitHub</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/ratking-site.js" data-assets-base="assets"></script>
+</body>
+</html>
