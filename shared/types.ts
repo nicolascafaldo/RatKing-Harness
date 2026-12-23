@@ -263,7 +263,7 @@ export interface PullJob {
 export interface GpuDeviceInfo {
   index: number;
   name: string;
-  vendor: 'nvidia' | 'amd' | 'unknown';
+  vendor: 'nvidia' | 'amd' | 'apple' | 'unknown';
   vramUsedMb: number;
   vramTotalMb: number;
   utilizationPct: number | null;

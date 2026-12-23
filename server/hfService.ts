@@ -62,11 +62,18 @@ export function extractQuantization(filename: string): string {
   return 'GGUF';
 }
 
-export function estimateVramGb(sizeBytes: number): number {
+export function estimateVramGb(
+  sizeBytes: number,
+  options?: { isMmproj?: boolean }
+): number {
   if (!sizeBytes || sizeBytes <= 0) return 0;
-  // Base weight size in GiB + ~18% overhead for KV cache and compute scratchpad
   const gib = sizeBytes / (1024 ** 3);
-  return Number((gib * 1.18 + 0.5).toFixed(1));
+  if (options?.isMmproj) {
+    // Vision projectors do not allocate an LLM KV cache
+    return Number((gib * 1.05).toFixed(2));
+  }
+  // Base weight size in GiB + ~15% KV/activation headroom + 0.6 GiB CUDA/Vulkan compute context
+  return Number((gib * 1.15 + 0.6).toFixed(1));
 }
 
 export function suggestAlias(repoId: string, quant: string): string {
@@ -160,15 +167,34 @@ export async function listHfRepoGgufFiles(repoId: string): Promise<HfGgufFile[]>
   }>;
 
   const ggufFiles: HfGgufFile[] = [];
+  const splitGroupTotals = new Map<string, number>();
+
+  for (const entry of entries) {
+    if (entry.type !== 'file' || typeof entry.path !== 'string') continue;
+    if (!entry.path.toLowerCase().endsWith('.gguf')) continue;
+    const filename = path.posix.basename(entry.path);
+    const dir = path.posix.dirname(entry.path);
+    const sizeBytes = entry.lfs?.size ?? entry.size ?? 0;
+    const splitMatch = filename.match(/^(.*)-(\d{5})-of-(\d{5})\.gguf$/i);
+    if (splitMatch) {
+      const groupKey = `${dir}/${splitMatch[1].toLowerCase()}-of-${splitMatch[3]}`;
+      splitGroupTotals.set(groupKey, (splitGroupTotals.get(groupKey) || 0) + sizeBytes);
+    }
+  }
 
   for (const entry of entries) {
     if (entry.type !== 'file' || typeof entry.path !== 'string') continue;
     if (!entry.path.toLowerCase().endsWith('.gguf')) continue;
     // Skip mmproj files in primary list unless user wants them—keep them labeled clearly
     const filename = path.posix.basename(entry.path);
+    const dir = path.posix.dirname(entry.path);
     const sizeBytes = entry.lfs?.size ?? entry.size ?? 0;
-    const quant = filename.toLowerCase().includes('mmproj') ? 'MMPROJ' : extractQuantization(filename);
-    const splitMatch = filename.match(/-(\d{5})-of-(\d{5})\.gguf$/i);
+    const isMmproj = filename.toLowerCase().includes('mmproj');
+    const quant = isMmproj ? 'MMPROJ' : extractQuantization(filename);
+    const splitMatch = filename.match(/^(.*)-(\d{5})-of-(\d{5})\.gguf$/i);
+    const combinedBytes = splitMatch
+      ? splitGroupTotals.get(`${dir}/${splitMatch[1].toLowerCase()}-of-${splitMatch[3]}`) || sizeBytes
+      : sizeBytes;
 
     ggufFiles.push({
       filename,
@@ -176,9 +202,9 @@ export async function listHfRepoGgufFiles(repoId: string): Promise<HfGgufFile[]>
       sizeBytes,
       quant,
       isSplit: Boolean(splitMatch),
-      splitPart: splitMatch ? Number.parseInt(splitMatch[1], 10) : null,
-      splitTotal: splitMatch ? Number.parseInt(splitMatch[2], 10) : null,
-      estimatedVramGb: estimateVramGb(sizeBytes),
+      splitPart: splitMatch ? Number.parseInt(splitMatch[2], 10) : null,
+      splitTotal: splitMatch ? Number.parseInt(splitMatch[3], 10) : null,
+      estimatedVramGb: estimateVramGb(combinedBytes, { isMmproj }),
       downloadUrl: `https://huggingface.co/${safeRepo}/resolve/main/${entry.path}`,
     });
   }

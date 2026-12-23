@@ -1389,8 +1389,26 @@ async function startServer() {
     try {
       const body = (req.body || {}) as Record<string, unknown>;
       const daemonCfg = lifecycle.getConfig();
+      const status = lifecycle.getStatus();
       const alias = typeof body.alias === 'string' ? body.alias.trim() : '';
       const existing = alias ? daemonCfg.models[alias] : undefined;
+      // Sample live GPU/RAM telemetry so freeVramGb is never stale when auto-tuning
+      latestTelemetry = telemetry.sample(status.pid);
+      const requestedParallel =
+        typeof body.parallel === 'number' && Number.isFinite(body.parallel)
+          ? body.parallel
+          : existing?.llamaArgs.parallel ?? 1;
+      const extractMmprojFromArgs = (args?: string[], flags?: Record<string, unknown>): string => {
+        if (args) {
+          for (let i = 0; i < args.length; i++) {
+            const tok = args[i];
+            if ((tok === '--mmproj' || tok === '-mm') && args[i + 1]) return args[i + 1];
+            if (tok.startsWith('--mmproj=')) return tok.slice('--mmproj='.length);
+          }
+        }
+        const flagVal = flags?.mmproj;
+        return typeof flagVal === 'string' ? flagVal : '';
+      };
       const recommendation = computeAutoTuneRecommendation(
         {
           alias: alias || existing?.alias || 'model',
@@ -1400,14 +1418,28 @@ async function startServer() {
             typeof body.hfRepo === 'string' ? body.hfRepo : existing?.hfRepo || '',
           hfQuant:
             typeof body.hfQuant === 'string' ? body.hfQuant : existing?.hfQuant || '',
-          parallel:
-            typeof body.parallel === 'number' && body.parallel > 0
-              ? body.parallel
-              : existing?.llamaArgs.parallel || 1,
+          parallel: requestedParallel,
+          sizeBytes:
+            typeof body.sizeBytes === 'number' && Number.isFinite(body.sizeBytes) && body.sizeBytes > 0
+              ? body.sizeBytes
+              : undefined,
+          mmprojPath:
+            typeof body.mmprojPath === 'string'
+              ? body.mmprojPath
+              : extractMmprojFromArgs(existing?.llamaArgs.extraArgs, existing?.llamaArgs.flags),
+          noMmproj:
+            typeof body.noMmproj === 'boolean'
+              ? body.noMmproj
+              : Boolean(
+                  existing?.llamaArgs.extraArgs?.some((a) => a === '--no-mmproj')
+                ),
         },
         daemonCfg,
         latestTelemetry,
-        lifecycle.getStatus().hostInfo
+        status.hostInfo,
+        {
+          hasActiveLoadedModel: status.state === 'running' || status.state === 'starting',
+        }
       );
       res.json(recommendation);
     } catch (err) {

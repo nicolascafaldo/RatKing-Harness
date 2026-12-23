@@ -378,12 +378,25 @@ export function ModelEditorDrawer({
   const [autoTuning, setAutoTuning] = useState(false);
   const [autoTuneResult, setAutoTuneResult] = useState<{
     detectedGpuName: string | null;
+    gpuCount: number;
     totalVramGb: number;
     freeVramGb: number;
+    usableVramGb: number;
     totalRamGb: number;
+    freeRamGb: number;
     estimatedModelGb: number;
+    estimatedGpuWeightsGb: number;
     estimatedKvGb: number;
+    estimatedOverheadGb: number;
+    estimatedVramGb: number;
+    estimatedRamGb: number;
     estimatedTotalGb: number;
+    kvExact: boolean;
+    weightExact: boolean;
+    shardCount: number;
+    totalLayers: number | null;
+    nativeContextLength: number | null;
+    effectiveParallel: number;
     fitStatus: 'full-gpu' | 'partial-gpu' | 'cpu-only';
     llamaArgsPatch: Partial<LlamaServerArgs>;
     draftCandidates: Array<{
@@ -920,78 +933,144 @@ export function ModelEditorDrawer({
             <div className="space-y-7">
               {/* 1. Core llama-server Flags */}
               <section className="space-y-4">
-                <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2">
                   <h3 className="text-xs font-semibold text-ink">Core flags</h3>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDraft((prev) => {
-                        const existing = [...(prev.llamaArgs.extraArgs || [])];
-                        if (!existing.includes('--no-mmproj')) {
-                          existing.push('--no-mmproj');
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={autoTuning}
+                      onClick={async () => {
+                        const targetParallel = Math.max(
+                          4,
+                          draft.llamaArgs.parallel > 0 ? draft.llamaArgs.parallel : 4
+                        );
+                        // Persist --no-mmproj and --ctx-checkpoints 4 into argsInput (source of truth for extraArgs)
+                        const nextTokens = [...parsedArgs];
+                        if (!nextTokens.includes('--no-mmproj')) {
+                          nextTokens.push('--no-mmproj');
                         }
-                        const cpIdx = existing.findIndex(
+                        const hasCp = nextTokens.some(
                           (t) => t === '--ctx-checkpoints' || t.startsWith('--ctx-checkpoints=')
                         );
-                        if (cpIdx === -1) {
-                          existing.push('--ctx-checkpoints', '4');
+                        if (!hasCp) {
+                          nextTokens.push('--ctx-checkpoints', '4');
                         }
-                        return {
+                        setArgsInput(formatCliArgv(nextTokens));
+
+                        setDraft((prev) => ({
                           ...prev,
                           llamaArgs: {
                             ...prev.llamaArgs,
-                            parallel: Math.max(4, prev.llamaArgs.parallel > 0 ? prev.llamaArgs.parallel : 4),
-                            ctxSize: prev.llamaArgs.ctxSize >= 65536 ? prev.llamaArgs.ctxSize : 131072,
+                            parallel: targetParallel,
                             flashAttn: 'on',
                             cacheTypeK: 'q8_0',
                             cacheTypeV: 'q8_0',
                             jinja: true,
-                            extraArgs: existing,
                           },
-                        };
-                      });
-                    }}
-                    className="px-2.5 py-1 text-[11px] font-mono rounded-sm border border-accent/60 bg-accent-soft/40 text-accent hover:bg-accent hover:text-accent-ink transition-colors whitespace-nowrap cursor-pointer"
-                  >
-                    Apply Swarm Preset (-np 4)
-                  </button>
-                  <button
-                    type="button"
-                    disabled={autoTuning}
-                    onClick={async () => {
-                      setAutoTuning(true);
-                      setError(null);
-                      try {
-                        const res = await fetch('/api/models/auto-tune', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({
-                            alias: draft.alias,
-                            ggufPath: draft.ggufPath,
-                            hfRepo: draft.hfRepo,
-                            hfQuant: draft.hfQuant,
-                            parallel: draft.llamaArgs.parallel,
-                          }),
-                        });
-                        const data = await res.json();
-                        if (!res.ok) throw new Error(data.error || 'Auto-tune failed');
-                        setAutoTuneResult(data);
-                      } catch (err) {
-                        setError(err instanceof Error ? err.message : 'Auto-tune failed');
-                      } finally {
-                        setAutoTuning(false);
-                      }
-                    }}
-                    className="px-2.5 py-1 text-[11px] font-mono rounded-sm border border-border-strong bg-elevated text-ink hover:border-accent hover:text-accent transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
-                  >
-                    {autoTuning ? 'Probing GPU/VRAM…' : 'Auto-Tune for Hardware'}
-                  </button>
+                        }));
+
+                        // Auto-tune context & layer offload against real VRAM for the swarm slot count
+                        setAutoTuning(true);
+                        setError(null);
+                        try {
+                          const matchedLocal = localFiles.find(
+                            (f) =>
+                              f.relativePath === draft.ggufPath ||
+                              f.absolutePath === draft.ggufPath
+                          );
+                          const res = await fetch('/api/models/auto-tune', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              alias: draft.alias,
+                              ggufPath: draft.ggufPath,
+                              hfRepo: draft.hfRepo,
+                              hfQuant: draft.hfQuant,
+                              parallel: targetParallel,
+                              sizeBytes: matchedLocal?.sizeBytes,
+                              mmprojPath: '',
+                              noMmproj: true,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) throw new Error(data.error || 'Auto-tune failed');
+                          setAutoTuneResult(data);
+                          setDraft((prev) => ({
+                            ...prev,
+                            llamaArgs: {
+                              ...prev.llamaArgs,
+                              ...data.llamaArgsPatch,
+                              parallel: targetParallel,
+                              jinja: true,
+                            },
+                          }));
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Swarm auto-tune failed');
+                        } finally {
+                          setAutoTuning(false);
+                        }
+                      }}
+                      className="px-2.5 py-1 text-[11px] font-mono rounded-sm border border-accent/60 bg-accent-soft/40 text-accent hover:bg-accent hover:text-accent-ink transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    >
+                      Apply Swarm Preset (-np 4)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={autoTuning}
+                      onClick={async () => {
+                        setAutoTuning(true);
+                        setError(null);
+                        try {
+                          const matchedLocal = localFiles.find(
+                            (f) =>
+                              f.relativePath === draft.ggufPath ||
+                              f.absolutePath === draft.ggufPath
+                          );
+                          const mmprojIdx = parsedArgs.findIndex(
+                            (t) => t === '--mmproj' || t === '-mm'
+                          );
+                          const mmprojEq = parsedArgs.find((t) => t.startsWith('--mmproj='));
+                          const detectedMmproj =
+                            mmprojIdx !== -1 && parsedArgs[mmprojIdx + 1]
+                              ? parsedArgs[mmprojIdx + 1]
+                              : mmprojEq
+                                ? mmprojEq.slice('--mmproj='.length)
+                                : '';
+                          const noMmprojFlag = parsedArgs.includes('--no-mmproj');
+                          const res = await fetch('/api/models/auto-tune', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              alias: draft.alias,
+                              ggufPath: draft.ggufPath,
+                              hfRepo: draft.hfRepo,
+                              hfQuant: draft.hfQuant,
+                              parallel: draft.llamaArgs.parallel,
+                              sizeBytes: matchedLocal?.sizeBytes,
+                              mmprojPath: detectedMmproj,
+                              noMmproj: noMmprojFlag,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) throw new Error(data.error || 'Auto-tune failed');
+                          setAutoTuneResult(data);
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Auto-tune failed');
+                        } finally {
+                          setAutoTuning(false);
+                        }
+                      }}
+                      className="px-2.5 py-1 text-[11px] font-mono rounded-sm border border-border-strong bg-elevated text-ink hover:border-accent hover:text-accent transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    >
+                      {autoTuning ? 'Probing GPU/VRAM…' : 'Auto-Tune for Hardware'}
+                    </button>
+                  </div>
                 </div>
 
                 {autoTuneResult && (
                   <div className="rounded-sm border border-accent/45 bg-canvas/80 p-3.5 space-y-2.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 font-mono">
+                      <div className="flex flex-wrap items-center gap-2 font-mono">
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                             autoTuneResult.fitStatus === 'full-gpu'
@@ -1003,13 +1082,15 @@ export function ModelEditorDrawer({
                         >
                           {autoTuneResult.fitStatus.toUpperCase()}
                         </span>
+                        {autoTuneResult.kvExact && (
+                          <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold bg-elevated text-ink-secondary">
+                            EXACT GGUF
+                          </span>
+                        )}
                         <span className="text-ink">
                           {autoTuneResult.detectedGpuName
-                            ? `${autoTuneResult.detectedGpuName} (${autoTuneResult.totalVramGb} GB VRAM)`
-                            : `CPU (${autoTuneResult.totalRamGb} GB RAM)`}
-                        </span>
-                        <span className="text-ink-muted">
-                          · est {autoTuneResult.estimatedTotalGb} GB total ({autoTuneResult.estimatedModelGb} GB weights + {autoTuneResult.estimatedKvGb} GB KV)
+                            ? `${autoTuneResult.detectedGpuName} (${autoTuneResult.freeVramGb} free / ${autoTuneResult.totalVramGb} GB VRAM · ${autoTuneResult.usableVramGb} GB usable)`
+                            : `CPU (${autoTuneResult.freeRamGb} free / ${autoTuneResult.totalRamGb} GB RAM)`}
                         </span>
                       </div>
                       <button
@@ -1027,6 +1108,39 @@ export function ModelEditorDrawer({
                       >
                         Apply Recommended
                       </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-ink-secondary bg-surface/80 border border-border-subtle rounded-sm px-2.5 py-1.5">
+                      {autoTuneResult.fitStatus === 'partial-gpu' ? (
+                        <>
+                          <span>
+                            VRAM: <strong className="text-ink">{autoTuneResult.estimatedVramGb} GB</strong> / {autoTuneResult.usableVramGb} GB
+                          </span>
+                          <span>
+                            RAM spill: <strong className="text-ink">{autoTuneResult.estimatedRamGb} GB</strong>
+                          </span>
+                          <span className="text-ink-muted">
+                            ({autoTuneResult.estimatedModelGb} GB weights + {autoTuneResult.estimatedKvGb} GB KV + {autoTuneResult.estimatedOverheadGb} GB runtime = {autoTuneResult.estimatedTotalGb} GB total)
+                          </span>
+                        </>
+                      ) : autoTuneResult.fitStatus === 'cpu-only' ? (
+                        <>
+                          <span>
+                            RAM: <strong className="text-ink">{autoTuneResult.estimatedRamGb} GB</strong>
+                          </span>
+                          <span className="text-ink-muted">
+                            ({autoTuneResult.estimatedModelGb} GB weights + {autoTuneResult.estimatedKvGb} GB KV + {autoTuneResult.estimatedOverheadGb} GB runtime)
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span>
+                            VRAM: <strong className="text-ink">{autoTuneResult.estimatedVramGb} GB</strong> / {autoTuneResult.usableVramGb} GB
+                          </span>
+                          <span className="text-ink-muted">
+                            ({autoTuneResult.estimatedModelGb} GB weights + {autoTuneResult.estimatedKvGb} GB KV + {autoTuneResult.estimatedOverheadGb} GB runtime)
+                          </span>
+                        </>
+                      )}
                     </div>
                     <ul className="space-y-1 text-[11px] text-ink-muted list-disc pl-4">
                       {autoTuneResult.reasoning.map((line, i) => (

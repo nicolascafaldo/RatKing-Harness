@@ -1460,3 +1460,230 @@ export function readGgufCapabilityHints(filePath: string): GgufCapabilityHints |
     return null;
   }
 }
+
+export interface GgufArchitectureMetadata {
+  architecture: string | null;
+  modelName: string | null;
+  sizeLabel: string | null;
+  contextLength: number | null;
+  blockCount: number | null;
+  embeddingLength: number | null;
+  headCount: number | null;
+  headCountKv: number | null;
+  /** Sum of KV heads across all transformer layers (exact for both uniform and hybrid per-layer arrays). */
+  totalKvHeadsAcrossLayers: number | null;
+  /** Number of layers that maintain a KV cache (differs from blockCount on hybrid SSM/attention models). */
+  kvLayerCount: number | null;
+  keyLength: number | null;
+  valueLength: number | null;
+  kvLoraRank: number | null;
+  ropeDimensionCount: number | null;
+  slidingWindow: number | null;
+}
+
+const archMetadataCache = new Map<
+  string,
+  { mtimeMs: number; size: number; meta: GgufArchitectureMetadata }
+>();
+
+/**
+ * Parses GGUF header metadata to extract exact transformer geometry needed for
+ * llama.cpp KV-cache and partial layer offload (-ngl) calculations.
+ */
+export function readGgufArchitectureMetadata(filePath: string): GgufArchitectureMetadata | null {
+  try {
+    const absPath = path.resolve(filePath);
+    if (!fs.existsSync(absPath)) return null;
+    const stat = fs.statSync(absPath);
+    if (!stat.isFile() || stat.size < 24) return null;
+
+    const cached = archMetadataCache.get(absPath);
+    if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) {
+      return cached.meta;
+    }
+
+    const fd = fs.openSync(absPath, 'r');
+    try {
+      const headLen = Math.min(stat.size, HEAD_READ_WINDOW);
+      const headBuf = readSliceFromFd(fd, 0, headLen);
+      if (headBuf.length < 24 || !headBuf.subarray(0, 4).equals(GGUF_MAGIC)) {
+        return null;
+      }
+
+      const reader = new BoundedReader(headBuf);
+      reader.offset = 4;
+      const version = reader.readUInt32();
+      const tensorCount = reader.readUInt64AsSafeNumber();
+      const kvCount = reader.readUInt64AsSafeNumber();
+      if (
+        version === null ||
+        version < 1 ||
+        version > 3 ||
+        tensorCount === null ||
+        kvCount === null ||
+        kvCount > MAX_KV_COUNT
+      ) {
+        return null;
+      }
+
+      let architecture: string | null = null;
+      let modelName: string | null = null;
+      let sizeLabel: string | null = null;
+      let contextLength: number | null = null;
+      let blockCount: number | null = null;
+      let embeddingLength: number | null = null;
+      let headCount: number | null = null;
+      let headCountKvScalar: number | null = null;
+      let headCountKvArray: number[] | null = null;
+      let keyLength: number | null = null;
+      let valueLength: number | null = null;
+      let kvLoraRank: number | null = null;
+      let ropeDimensionCount: number | null = null;
+      let slidingWindow: number | null = null;
+      const dummyFindings: GgufSecurityFinding[] = [];
+
+      for (let i = 0; i < kvCount; i++) {
+        const keyRes = reader.readString(4096);
+        if (!keyRes || keyRes.value === null) break;
+        const key = keyRes.value;
+        const valueType = reader.readUInt32();
+        if (valueType === null) break;
+
+        // Handle per-layer scalar arrays for hybrid models (e.g. Gemma3, Nemotron-H, Qwen3-Next)
+        if (
+          valueType === GGUF_TYPE_ARRAY &&
+          (key.endsWith('.attention.head_count_kv') || key.endsWith('.attention.head_count'))
+        ) {
+          const elemType = reader.readUInt32();
+          const elemCount = reader.readUInt64AsSafeNumber();
+          if (elemType === null || elemCount === null) break;
+          if (elemType in SCALAR_SIZES && elemCount > 0 && elemCount <= 512) {
+            const values: number[] = [];
+            let failed = false;
+            for (let j = 0; j < elemCount; j++) {
+              const v = reader.readScalarNumber(elemType);
+              if (v === null) {
+                failed = true;
+                break;
+              }
+              values.push(v);
+            }
+            if (failed) break;
+            if (key.endsWith('.attention.head_count_kv')) {
+              headCountKvArray = values;
+            } else if (key.endsWith('.attention.head_count')) {
+              const nonZero = values.filter((v) => v > 0);
+              if (nonZero.length > 0) {
+                headCount = Math.max(...nonZero);
+              }
+            }
+            continue;
+          }
+          // Fallback: skip unexpected array payload
+          if (elemType in SCALAR_SIZES) {
+            const byteSpan = elemCount * SCALAR_SIZES[elemType];
+            if (!Number.isFinite(byteSpan) || byteSpan < 0 || !reader.skip(byteSpan)) break;
+            continue;
+          }
+          break;
+        }
+
+        const ok = skipOrInspectMetadataValue(reader, key, valueType, dummyFindings, (captured) => {
+          if (key === 'general.architecture' && typeof captured === 'string') {
+            architecture = captured;
+          } else if (key === 'general.name' && typeof captured === 'string') {
+            modelName = captured;
+          } else if (key === 'general.size_label' && typeof captured === 'string') {
+            sizeLabel = captured;
+          } else if (typeof captured === 'number' && Number.isFinite(captured) && captured > 0) {
+            // Skip vision-encoder keys (e.g. clip.vision.block_count) so they never shadow LLM dims
+            if (key.includes('.vision.') || key.startsWith('clip.')) return;
+            if (key.endsWith('.context_length')) {
+              contextLength = Math.round(captured);
+            } else if (key.endsWith('.block_count')) {
+              blockCount = Math.round(captured);
+            } else if (key.endsWith('.embedding_length')) {
+              embeddingLength = Math.round(captured);
+            } else if (key.endsWith('.attention.head_count')) {
+              headCount = Math.round(captured);
+            } else if (key.endsWith('.attention.head_count_kv')) {
+              headCountKvScalar = Math.round(captured);
+            } else if (key.endsWith('.attention.key_length')) {
+              keyLength = Math.round(captured);
+            } else if (key.endsWith('.attention.value_length')) {
+              valueLength = Math.round(captured);
+            } else if (key.endsWith('.attention.kv_lora_rank')) {
+              kvLoraRank = Math.round(captured);
+            } else if (key.endsWith('.rope.dimension_count')) {
+              ropeDimensionCount = Math.round(captured);
+            } else if (key.endsWith('.attention.sliding_window')) {
+              slidingWindow = Math.round(captured);
+            }
+          }
+        });
+        if (!ok) break;
+      }
+
+      // Derive missing head_dim / KV head counts per llama.cpp conventions
+      const resolvedKeyLength =
+        keyLength ??
+        (embeddingLength && headCount && headCount > 0
+          ? Math.round(embeddingLength / headCount)
+          : null);
+      const resolvedValueLength = valueLength ?? resolvedKeyLength;
+
+      let resolvedHeadCountKv: number | null = headCountKvScalar;
+      let totalKvHeadsAcrossLayers: number | null = null;
+      let kvLayerCount: number | null = blockCount;
+
+      if (headCountKvArray && headCountKvArray.length > 0) {
+        const sum = headCountKvArray.reduce((acc, v) => acc + Math.max(0, v), 0);
+        const activeLayers = headCountKvArray.filter((v) => v > 0).length;
+        totalKvHeadsAcrossLayers = sum;
+        kvLayerCount = activeLayers;
+        resolvedHeadCountKv =
+          activeLayers > 0 ? Number((sum / activeLayers).toFixed(2)) : 0;
+        if (!blockCount) {
+          blockCount = headCountKvArray.length;
+        }
+      } else {
+        // If head_count_kv is omitted, MHA defaults head_count_kv = head_count
+        const effectiveKvHeads = headCountKvScalar ?? headCount;
+        resolvedHeadCountKv = effectiveKvHeads;
+        if (blockCount && effectiveKvHeads && effectiveKvHeads > 0) {
+          totalKvHeadsAcrossLayers = blockCount * effectiveKvHeads;
+          kvLayerCount = blockCount;
+        }
+      }
+
+      const meta: GgufArchitectureMetadata = {
+        architecture,
+        modelName,
+        sizeLabel,
+        contextLength,
+        blockCount,
+        embeddingLength,
+        headCount,
+        headCountKv: resolvedHeadCountKv,
+        totalKvHeadsAcrossLayers,
+        kvLayerCount,
+        keyLength: resolvedKeyLength,
+        valueLength: resolvedValueLength,
+        kvLoraRank,
+        ropeDimensionCount,
+        slidingWindow,
+      };
+      archMetadataCache.set(absPath, {
+        mtimeMs: stat.mtimeMs,
+        size: stat.size,
+        meta,
+      });
+      return meta;
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return null;
+  }
+}
+

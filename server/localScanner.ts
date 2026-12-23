@@ -3,7 +3,17 @@ import path from 'node:path';
 import type { DaemonConfig, GgufSecurityReport, LocalGgufFile } from '../shared/types.ts';
 import { detectModelCapabilities } from '../shared/modelCapabilities.ts';
 import { estimateVramGb, extractQuantization } from './hfService.ts';
-import { getCachedGgufScan, readGgufCapabilityHints, scanGgufFile } from './ggufSecurityScanner.ts';
+import {
+  getCachedGgufScan,
+  readGgufArchitectureMetadata,
+  readGgufCapabilityHints,
+  scanGgufFile,
+} from './ggufSecurityScanner.ts';
+import {
+  estimateComputeOverheadGb,
+  estimateKvCacheGb,
+  measureGgufDiskSize,
+} from './autoTunerService.ts';
 
 const MAX_SCAN_DEPTH = 3;
 const MAX_FILES = 200;
@@ -113,6 +123,7 @@ export function scanLocalGgufFiles(config: DaemonConfig): {
 
           const hints = readGgufCapabilityHints(fullPath);
           const suggestedAlias = suggestLocalAlias(entry.name);
+          const isMmproj = entry.name.toLowerCase().includes('mmproj');
           const detectedCaps = detectModelCapabilities({
             alias: suggestedAlias,
             filename: entry.name,
@@ -123,15 +134,35 @@ export function scanLocalGgufFiles(config: DaemonConfig): {
             hasVisionEncoder: hints?.hasVisionEncoder ?? false,
           });
 
+          const measuredDisk = measureGgufDiskSize(fullPath);
+          const combinedBytes = measuredDisk ? measuredDisk.totalBytes : stat.size;
+          let localEstVramGb = estimateVramGb(combinedBytes, { isMmproj });
+          if (!isMmproj) {
+            const archMeta = readGgufArchitectureMetadata(
+              measuredDisk?.primaryShardPath || fullPath
+            );
+            if (archMeta && (archMeta.totalKvHeadsAcrossLayers || archMeta.kvLoraRank)) {
+              const weightsGb = combinedBytes / 1024 ** 3;
+              const defaultCtx = Math.min(8192, archMeta.contextLength ?? 8192);
+              const { kvGb } = estimateKvCacheGb({
+                ctxSize: defaultCtx,
+                cacheTypeK: 'q8_0',
+                cacheTypeV: 'q8_0',
+                ggufMeta: archMeta,
+                flashAttn: 'on',
+              });
+              const overheadGb = estimateComputeOverheadGb(weightsGb, 1024, 256, true);
+              localEstVramGb = Number((weightsGb + kvGb + overheadGb).toFixed(1));
+            }
+          }
+
           found.push({
             filename: entry.name,
             relativePath,
             absolutePath: fullPath,
-            sizeBytes: stat.size,
-            quant: entry.name.toLowerCase().includes('mmproj')
-              ? 'MMPROJ'
-              : extractQuantization(entry.name),
-            estimatedVramGb: estimateVramGb(stat.size),
+            sizeBytes: combinedBytes,
+            quant: isMmproj ? 'MMPROJ' : extractQuantization(entry.name),
+            estimatedVramGb: localEstVramGb,
             suggestedAlias,
             registeredAliases: Array.from(matched),
             modifiedAt: stat.mtimeMs,

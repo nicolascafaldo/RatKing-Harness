@@ -506,15 +506,16 @@ export function ModelConfigView({
                   {telemetry.gpus.map((gpu) => {
                     const pct =
                       gpu.vramTotalMb > 0
-                        ? Math.round((gpu.vramUsedMb / gpu.vramTotalMb) * 100)
+                        ? Math.min(100, Math.max(0, Math.round((gpu.vramUsedMb / gpu.vramTotalMb) * 100)))
                         : 0;
+                    const freeGb = Math.max(0, (gpu.vramTotalMb - gpu.vramUsedMb) / 1024);
                     return (
                       <div key={gpu.index} className="space-y-1">
                         <div className="flex items-center justify-between text-xs gap-2">
                           <span className="text-ink truncate">{gpu.name}</span>
                           <span className="font-mono text-[11px] text-ink-muted tabular-nums shrink-0">
                             {(gpu.vramUsedMb / 1024).toFixed(1)} /{' '}
-                            {(gpu.vramTotalMb / 1024).toFixed(1)} GB
+                            {(gpu.vramTotalMb / 1024).toFixed(1)} GB ({freeGb.toFixed(1)} free)
                           </span>
                         </div>
                         <div className="h-1.5 w-full bg-elevated overflow-hidden">
@@ -528,7 +529,7 @@ export function ModelConfigView({
                 <div className="space-y-0.5">
                   <div className="font-mono text-sm text-ink-secondary">No discrete GPU</div>
                   <p className="text-[11px] text-ink-muted">
-                    NVIDIA and AMD VRAM appear here automatically on GPU hosts.
+                    NVIDIA, AMD, and Apple Silicon VRAM appear here automatically on GPU hosts.
                   </p>
                 </div>
               )}
