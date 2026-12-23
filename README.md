@@ -10,25 +10,30 @@ Run **any** local GGUF model (Llama, Qwen, DeepSeek, Gemma, Mistral, Phi, or cus
 
 ## Application Screenshots
 
+### Home Launch Spread (`Anarchy Zine` Theme)
+Saddle-stitched punk-zine launch spread floating over the multilingual rat-tabloid newspaper collage backdrop, with instant access to Swarm Workspace, Models & Hub, Settings, and live theme switching.
+
+![RatKing Home Launch Spread](docs/assets/screenshots/home-cover.jpg)
+
 ### Swarm-First Workspace (`Anarchy Zine` Theme)
-Prompt and monitor parallel coding agents directly in the main workspace view. Each worker executes in its own isolated git worktree with a shared GPU slot semaphore and turn-level shadow git checkpoints.
+Configure Peer Swarm or Coordinator Team topologies, choose your local GGUF model and agent count, and isolate parallel workers in git worktrees with shared GPU slot management.
 
 ![RatKing Multi-Agent Swarm Workspace](docs/assets/screenshots/swarm-workspace.jpg)
 
-### Models, Hugging Face GGUF Hub & Exact VRAM Auto-Tuner
-Live GPU/VRAM & Linux `MemAvailable` RAM telemetry, integrated Hugging Face GGUF search/downloads, and exact GGUF header-driven KV-cache + split-shard VRAM budgeting (`full-gpu`, `partial-gpu`, or `cpu-only`).
+### Models, Hugging Face GGUF Hub & System Telemetry
+Live System RAM, CPU, and GPU/VRAM sparklines alongside configured GGUF presets, integrated Hugging Face Hub search/downloads, local `.gguf` folder discovery, and GGUF security scanning.
 
-![RatKing Models and Exact VRAM Auto-Tune](docs/assets/screenshots/models-vram-autotune.jpg)
+![RatKing Models and System Resources](docs/assets/screenshots/models-vram-autotune.jpg)
 
-### Settings, Swarm-Native Tooling & Punk-Zine Themes (`Xerox Flyer` Theme)
-Switch between 3 handcrafted punk-zine themes (**Anarchy Zine**, **Xerox Flyer**, **Toxic Pit**) over a multilingual rat-tabloid newspaper collage backdrop, with swarm-native tools, MCP servers, plugins, lifecycle hooks, and daemon logs unified in Settings.
+### Settings, Swarm-Native Tooling & MCP Servers (`Xerox Flyer` Theme)
+Manage `llamero.jsonc`, drop-in MCP servers (`swarm-memory`), built-in and custom script tools, slash plugins, and agent personas — shown here in the high-contrast **Xerox Flyer** light theme.
 
-![RatKing Settings and Xerox Flyer Theme](docs/assets/screenshots/settings-xerox-flyer.jpg)
+![RatKing Settings and Tooling in Xerox Flyer Theme](docs/assets/screenshots/settings-xerox-flyer.jpg)
 
-### Git Worktree Diffs & Shadow Checkpoint Rewind (`Toxic Pit` Theme)
-Review side-by-side diffs from isolated worker branches, merge cleanly with `--no-ff` traceability, or rewind chat and workspace files to any prior turn via zero-side-effect shadow git trees.
+### Local `llama.cpp` GPU Compute Backend Builder (`Toxic Pit` Theme)
+Switch and rebuild `llama-server` locally for Vulkan, ROCm/HIP, CUDA, SYCL/oneAPI, Apple Metal, or CPU directly from Settings — shown here in the **Toxic Pit** theme.
 
-![RatKing Toxic Pit Git Worktree Diff Workbench](docs/assets/screenshots/toxic-pit-worktree-diff.jpg)
+![RatKing Compute Backend Builder in Toxic Pit Theme](docs/assets/screenshots/toxic-pit-backend.jpg)
 
 ---
 
